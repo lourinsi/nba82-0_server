@@ -1,0 +1,11 @@
+.git
+.vscode
+__pycache__
+node_modules
+
+.env*
+!.env.example
+
+*.log
+*.err.log
+*.out.log
