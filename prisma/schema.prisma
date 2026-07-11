@@ -55,13 +55,13 @@ model DataImport {
 }
 
 model MultiplayerLobby {
-  id           String                    @id @default(cuid())
-  code         String                    @unique
-  hostUserId   String?                   @map("host_user_id")
-  status       String                    @default("waiting")
+  id           String                   @id @default(cuid())
+  code         String                   @unique
+  hostUserId   String?                  @map("host_user_id")
+  status       String                   @default("waiting")
   settings     Json
-  createdAt    DateTime                  @default(now()) @map("created_at")
-  updatedAt    DateTime                  @updatedAt @map("updated_at")
+  createdAt    DateTime                 @default(now()) @map("created_at")
+  updatedAt    DateTime                 @updatedAt @map("updated_at")
   game         MultiplayerGame?
   participants MultiplayerParticipant[]
 
@@ -70,17 +70,22 @@ model MultiplayerLobby {
 }
 
 model MultiplayerParticipant {
-  id       String             @id @default(cuid())
-  lobbyId  String             @map("lobby_id")
-  userId   String?            @map("user_id")
-  clientId String?            @map("client_id")
-  name     String
-  isHost   Boolean            @default(false) @map("is_host")
-  joinedAt DateTime           @default(now()) @map("joined_at")
-  lobby    MultiplayerLobby   @relation(fields: [lobbyId], references: [id], onDelete: Cascade)
+  id           String           @id @default(cuid())
+  lobbyId      String           @map("lobby_id")
+  userId       String?          @map("user_id")
+  clientId     String?          @map("client_id")
+  sessionToken String?          @unique @map("session_token")
+  name         String
+  isHost       Boolean          @default(false) @map("is_host")
+  isActive     Boolean          @default(true) @map("is_active")
+  joinedAt     DateTime         @default(now()) @map("joined_at")
+  leftAt       DateTime?        @map("left_at")
+  lobby        MultiplayerLobby @relation(fields: [lobbyId], references: [id], onDelete: Cascade)
 
-  @@index([clientId])
-  @@index([lobbyId])
+  @@unique([lobbyId, clientId])
+  @@unique([lobbyId, userId])
+  @@index([lobbyId, joinedAt, id])
+  @@index([lobbyId, isActive])
   @@map("multiplayer_participants")
 }
 
@@ -91,6 +96,7 @@ model MultiplayerGame {
   currentRoundIndex Int                     @default(0) @map("current_round_index")
   settings          Json
   pool              Json?
+  poolSize          Int                     @default(0) @map("pool_size")
   createdAt         DateTime                @default(now()) @map("created_at")
   updatedAt         DateTime                @updatedAt @map("updated_at")
   lobby             MultiplayerLobby        @relation(fields: [lobbyId], references: [id], onDelete: Cascade)
@@ -106,6 +112,7 @@ model MultiplayerRound {
   gameId              String           @map("game_id")
   roundIndex          Int              @map("round_index")
   playerSeasonId      String           @map("player_season_id")
+  playerSnapshot      Json?            @map("player_snapshot")
   status              String           @default("bidding")
   bidStartedAt        DateTime         @map("bid_started_at")
   bidEndsAt           DateTime         @map("bid_ends_at")
@@ -142,6 +149,7 @@ model MultiplayerRosterPick {
   gameId         String          @map("game_id")
   participantId  String          @map("participant_id")
   playerSeasonId String          @map("player_season_id")
+  playerSnapshot Json?           @map("player_snapshot")
   roundId        String          @unique @map("round_id")
   paidAmount     Int             @map("paid_amount")
   baseScore      Float           @map("base_score")

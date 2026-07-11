@@ -205,6 +205,7 @@ app.post("/api/mystery-draft/multiplayer/lobbies/:lobbyId/leave", async (req, re
     res.json(await leaveMultiplayerLobby({
       lobbyId: req.params.lobbyId,
       participantId: req.body?.participantId,
+      participantToken: req.body?.participantToken,
     }));
   } catch (error) {
     next(error);
@@ -217,6 +218,7 @@ app.post("/api/mystery-draft/multiplayer/lobbies/:lobbyId/start", async (req, re
     res.json(await startMultiplayerGame({
       lobbyId: req.params.lobbyId,
       participantId: req.body?.participantId,
+      participantToken: req.body?.participantToken,
     }));
   } catch (error) {
     next(error);
@@ -228,6 +230,7 @@ app.get("/api/mystery-draft/multiplayer/games/:codeOrId/state", async (req, res,
     res.set("Cache-Control", "no-store");
     res.json(await getMultiplayerGameState(req.params.codeOrId, {
       participantId: req.query?.participantId,
+      participantToken: req.get("X-Multiplayer-Participant-Token"),
     }));
   } catch (error) {
     next(error);
@@ -250,6 +253,7 @@ app.post("/api/mystery-draft/multiplayer/games/:codeOrId/bids", async (req, res,
       amount: req.body?.amount,
       codeOrId: req.params.codeOrId,
       participantId: req.body?.participantId,
+      participantToken: req.body?.participantToken,
       roundId: req.body?.roundId,
     }));
   } catch (error) {

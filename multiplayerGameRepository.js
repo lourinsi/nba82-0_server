@@ -1,5 +1,6 @@
 "use strict";
 
+const { timingSafeEqual } = require("crypto");
 const path = require("path");
 const { getPrismaClient } = require("./db");
 const { readJson, readPlayers } = require("./playerRepository");
@@ -25,6 +26,12 @@ const ROUND_STATUSES = Object.freeze({
 });
 const POOL_SOURCES = Object.freeze(["top100", "award", "activeStar", "wildcard"]);
 const NBA_CDN_HEADSHOT_BASE_URL = "https://cdn.nba.com/headshots/nba/latest/260x190";
+const SERIALIZABLE_TRANSACTION_OPTIONS = Object.freeze({
+  isolationLevel: "Serializable",
+  maxWait: 5000,
+  timeout: 10000,
+});
+const SERIALIZABLE_TRANSACTION_ATTEMPTS = 4;
 
 let leagueAveragesPromise = null;
 
@@ -41,6 +48,40 @@ function getPrismaForMultiplayerGame() {
   } catch {
     throw httpError(503, "Database is required for multiplayer games.");
   }
+}
+
+function transactionCanRetry(error) {
+  const codes = [error?.code, error?.meta?.code, error?.cause?.code, error?.cause?.cause?.code];
+
+  return codes.some((code) => code === "P2034" || code === "40001" || code === "40P01");
+}
+
+async function withSerializableTransaction(prisma, operation) {
+  let lastError;
+
+  for (let attempt = 0; attempt < SERIALIZABLE_TRANSACTION_ATTEMPTS; attempt += 1) {
+    try {
+      return await prisma.$transaction(operation, SERIALIZABLE_TRANSACTION_OPTIONS);
+    } catch (error) {
+      lastError = error;
+
+      if (!transactionCanRetry(error) || attempt === SERIALIZABLE_TRANSACTION_ATTEMPTS - 1) {
+        throw error;
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, 10 * (attempt + 1)));
+    }
+  }
+
+  throw lastError;
+}
+
+function multiplayerDiagnostic(event, details = {}) {
+  if (process.env.NODE_ENV === "production" || process.env.MULTIPLAYER_DIAGNOSTICS !== "true") {
+    return;
+  }
+
+  console.log(`[multiplayer] ${event}`, details);
 }
 
 function numericValue(value, fallback = null) {
@@ -81,6 +122,7 @@ function normalizeGameSettings(settings) {
 
   return {
     ...source,
+    allowBidUpdates: bool(source.allowBidUpdates ?? multiplayer.allowBidUpdates, false),
     bidIncrement,
     bidTimerSeconds,
     gameMode: "multiplayer",
@@ -89,6 +131,7 @@ function normalizeGameSettings(settings) {
     multiplayer: {
       ...multiplayer,
       bidTimerSeconds,
+      allowBidUpdates: bool(source.allowBidUpdates ?? multiplayer.allowBidUpdates, false),
       highestBidWins: true,
       noMarketRange: true,
       revealAllBidsAfterRound: bool(source.revealAllBidsAfterRound ?? multiplayer.revealAllBidsAfterRound),
@@ -463,15 +506,12 @@ function poolItemFromCandidate(candidate, poolIndex) {
   const hiddenSeason = candidate.hiddenSeason;
 
   return {
-    accoladeScore: hiddenSeason.accoladeScore,
     baseScore: hiddenSeason.score,
     cardSeasonLabel: hiddenSeason.cardSeasonLabel,
     eligiblePositions: candidate.eligiblePositions,
     era: candidate.era,
     eraLabel: candidate.eraLabel,
     finalScore: hiddenSeason.score,
-    hiddenSeasonId: hiddenSeason.seasonId,
-    playerId: candidate.playerId,
     playerImageUrl: candidate.playerImageUrl,
     playerName: candidate.playerName,
     playerSeasonId: hiddenSeason.seasonId,
@@ -480,17 +520,45 @@ function poolItemFromCandidate(candidate, poolIndex) {
     possibleYearRange: candidate.possibleYearRange,
     primaryPosition: candidate.primaryPosition,
     rawStats: hiddenSeason.rawStats,
-    seasonEndYear: hiddenSeason.seasonEndYear,
-    seasonId: hiddenSeason.seasonId,
     seasonLabel: hiddenSeason.seasonLabel,
     statMode: candidate.statMode,
     statModeLabel: candidate.statModeLabel,
-    statScore: hiddenSeason.statScore,
-    statScoreOnly: hiddenSeason.statScoreOnly,
-    stintKey: candidate.stintKey,
     team: candidate.team,
     truePrice: hiddenSeason.reservePrice,
   };
+}
+
+function playerSnapshotFromPoolItem(player) {
+  if (!player || typeof player !== "object" || Array.isArray(player)) {
+    return null;
+  }
+
+  return {
+    baseScore: Number(player.baseScore || 0),
+    cardSeasonLabel: player.cardSeasonLabel ?? null,
+    eligiblePositions: Array.isArray(player.eligiblePositions) ? player.eligiblePositions : [],
+    era: player.era ?? null,
+    eraLabel: player.eraLabel ?? null,
+    finalScore: Number(player.finalScore ?? player.baseScore ?? 0),
+    playerImageUrl: player.playerImageUrl ?? null,
+    playerName: player.playerName ?? "Unknown Player",
+    playerSeasonId: player.playerSeasonId,
+    possibleSeasonLabels: Array.isArray(player.possibleSeasonLabels) ? player.possibleSeasonLabels : [],
+    possibleYearRange: player.possibleYearRange ?? "Unknown",
+    primaryPosition: player.primaryPosition ?? null,
+    rawStats: player.rawStats && typeof player.rawStats === "object" ? player.rawStats : {},
+    seasonLabel: player.seasonLabel ?? null,
+    statMode: player.statMode ?? null,
+    statModeLabel: player.statModeLabel ?? null,
+    team: player.team ?? null,
+    truePrice: numericValue(player.truePrice, null),
+  };
+}
+
+function parsePlayerSnapshot(value) {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? playerSnapshotFromPoolItem(value)
+    : null;
 }
 
 async function generateMultiplayerDraftPool(settings) {
@@ -530,37 +598,101 @@ async function generateMultiplayerDraftPool(settings) {
 const lobbyParticipantInclude = {
   participants: {
     orderBy: { joinedAt: "asc" },
+    select: {
+      id: true,
+      isActive: true,
+      isHost: true,
+      joinedAt: true,
+      name: true,
+      sessionToken: true,
+    },
   },
 };
 
 function lobbyGameInclude() {
   return {
     ...lobbyParticipantInclude,
-    game: true,
+    game: {
+      select: {
+        currentRoundIndex: true,
+        id: true,
+        lobbyId: true,
+        poolSize: true,
+        settings: true,
+        status: true,
+      },
+    },
   };
 }
 
 function serializeParticipant(participant) {
   return {
-    clientId: participant.clientId,
     id: participant.id,
+    isActive: participant.isActive !== false,
     isHost: participant.isHost,
     joinedAt: participant.joinedAt,
-    lobbyId: participant.lobbyId,
     name: participant.name,
-    userId: participant.userId,
   };
+}
+
+function participantTokensMatch(actualToken, suppliedToken) {
+  const actual = Buffer.from(String(actualToken || ""));
+  const supplied = Buffer.from(String(suppliedToken || ""));
+
+  return actual.length > 0 && actual.length === supplied.length && timingSafeEqual(actual, supplied);
+}
+
+function participantForCredentials(participants, { participantId, participantToken } = {}) {
+  const id = String(participantId || "").trim();
+  const token = String(participantToken || "").trim();
+
+  if (!token) {
+    return null;
+  }
+
+  return (participants || []).find(
+    (participant) =>
+      (!id || participant.id === id) && participantTokensMatch(participant.sessionToken, token),
+  ) ?? null;
+}
+
+function viewerParticipantForCredentials(participants, credentials = {}) {
+  const id = String(credentials.participantId || "").trim();
+  const token = String(credentials.participantToken || "").trim();
+
+  if (!id && !token) {
+    return null;
+  }
+
+  const participant = participantForCredentials(participants, credentials);
+
+  if (!participant) {
+    throw httpError(403, "Participant credentials are invalid for this lobby.");
+  }
+
+  return participant;
+}
+
+function requireParticipant(participants, credentials, { requireActive = true } = {}) {
+  const participant = participantForCredentials(participants, credentials);
+
+  if (!participant) {
+    throw httpError(403, "Participant credentials are invalid for this lobby.");
+  }
+
+  if (requireActive && participant.isActive === false) {
+    throw httpError(409, "Participant is no longer active in this lobby.");
+  }
+
+  return participant;
 }
 
 function serializeLobby(lobby) {
   return {
     code: lobby.code,
-    createdAt: lobby.createdAt,
-    hostUserId: lobby.hostUserId,
     id: lobby.id,
     settings: lobby.settings,
     status: lobby.status,
-    updatedAt: lobby.updatedAt,
   };
 }
 
@@ -580,13 +712,9 @@ function serializeRound(round) {
   return {
     awardReason,
     bidEndsAt: round.bidEndsAt,
-    bidStartedAt: round.bidStartedAt,
-    gameId: round.gameId,
     id: round.id,
     noBid: round.noBid,
-    playerSeasonId: round.playerSeasonId,
     revealEndsAt: round.revealEndsAt,
-    resolvedAt: round.resolvedAt,
     roundIndex: round.roundIndex,
     status: round.status,
     winnerParticipantId: round.winnerParticipantId,
@@ -594,38 +722,66 @@ function serializeRound(round) {
   };
 }
 
-function serializeBid(bid, participantById, { revealAmount = false, viewerParticipantId = null } = {}) {
-  const participant = participantById.get(bid.participantId);
+function serializeBid(bid, { revealAmount = false, viewerParticipantId = null } = {}) {
   const isOwnSubmission = Boolean(viewerParticipantId && bid.participantId === viewerParticipantId);
   const canShowAmount = revealAmount || isOwnSubmission;
 
   return {
     amount: canShowAmount ? bid.amount : null,
-    createdAt: bid.createdAt,
-    id: bid.id,
+    hasSubmittedBid: true,
     isOwnSubmission,
     isPass: canShowAmount ? bid.amount <= 0 : null,
     participantId: bid.participantId,
-    participantName: participant?.name ?? "Player",
-    roundId: bid.roundId,
   };
 }
 
-function serializeGame(game, pool) {
+function serializeGame(game) {
   if (!game) {
     return null;
   }
 
   return {
-    createdAt: game.createdAt,
     currentRoundIndex: game.currentRoundIndex,
     id: game.id,
-    lobbyId: game.lobbyId,
-    poolSize: pool.length,
+    poolSize: Number(game.poolSize || 0),
     settings: game.settings,
     status: game.status,
-    updatedAt: game.updatedAt,
   };
+}
+
+function serializeResultsGame(game) {
+  return {
+    currentRoundIndex: game.currentRoundIndex,
+    id: game.id,
+    poolSize: Number(game.poolSize || 0),
+    status: game.status,
+  };
+}
+
+function serializeResultsLobby(lobby) {
+  return {
+    code: lobby.code,
+    id: lobby.id,
+    status: lobby.status,
+  };
+}
+
+function serializeCurrentPlayer(snapshot, settings) {
+  if (!snapshot) {
+    return null;
+  }
+
+  const player = {
+    playerImageUrl: snapshot.playerImageUrl,
+    playerName: snapshot.playerName,
+    possibleYearRange: snapshot.possibleYearRange,
+    rawStats: snapshot.rawStats,
+    seasonLabel: settings.revealTrueSeason ? snapshot.seasonLabel : null,
+    team: snapshot.team,
+    truePrice: settings.revealTruePrice ? snapshot.truePrice : null,
+  };
+
+  return player;
 }
 
 async function findLobbyByCodeOrId(tx, codeOrId, include = lobbyGameInclude()) {
@@ -662,7 +818,11 @@ function addSeconds(date, seconds) {
 }
 
 function bidOrder(first, second) {
-  return second.amount - first.amount || new Date(first.createdAt).getTime() - new Date(second.createdAt).getTime();
+  return (
+    second.amount - first.amount ||
+    new Date(first.createdAt).getTime() - new Date(second.createdAt).getTime() ||
+    String(first.id).localeCompare(String(second.id))
+  );
 }
 
 function roundAwardReason(round) {
@@ -691,6 +851,7 @@ async function createRoundForIndex(tx, game, roundIndex, now = new Date()) {
       bidEndsAt: addSeconds(now, settings.bidTimerSeconds),
       bidStartedAt: now,
       gameId: game.id,
+      playerSnapshot: playerSnapshotFromPoolItem(player),
       playerSeasonId: player.playerSeasonId,
       roundIndex,
       status: ROUND_STATUSES.BIDDING,
@@ -705,7 +866,7 @@ async function createRoundForIndex(tx, game, roundIndex, now = new Date()) {
   });
 }
 
-async function startMultiplayerGame({ lobbyId, participantId }) {
+async function startMultiplayerGame({ lobbyId, participantId, participantToken }) {
   const prisma = getPrismaForMultiplayerGame();
   const lobby = await prisma.multiplayerLobby.findUnique({
     include: lobbyGameInclude(),
@@ -716,14 +877,14 @@ async function startMultiplayerGame({ lobbyId, participantId }) {
     throw httpError(404, "Lobby not found.");
   }
 
-  const participant = lobby.participants.find((candidate) => candidate.id === participantId);
+  const participant = requireParticipant(lobby.participants, { participantId, participantToken });
 
-  if (!participant?.isHost) {
+  if (!participant.isHost) {
     throw httpError(403, "Only the host can start this lobby.");
   }
 
   if (lobby.game) {
-    return getMultiplayerGameState(lobby.code, { participantId });
+    return getMultiplayerGameState(lobby.code, { participantId, participantToken });
   }
 
   if (![LOBBY_STATUSES.WAITING, LOBBY_STATUSES.STARTED].includes(lobby.status)) {
@@ -737,65 +898,111 @@ async function startMultiplayerGame({ lobbyId, participantId }) {
     throw httpError(422, "Unable to generate a multiplayer draft pool with the selected settings.");
   }
 
-  await prisma.$transaction(async (tx) => {
-    const freshLobby = await tx.multiplayerLobby.findUnique({
-      include: lobbyGameInclude(),
-      where: { id: lobby.id },
-    });
+  try {
+    await withSerializableTransaction(prisma, async (tx) => {
+      const freshLobby = await tx.multiplayerLobby.findUnique({
+        include: lobbyGameInclude(),
+        where: { id: lobby.id },
+      });
 
-    if (!freshLobby || freshLobby.status === LOBBY_STATUSES.ABANDONED) {
-      throw httpError(404, "Lobby not found.");
+      if (!freshLobby || freshLobby.status === LOBBY_STATUSES.ABANDONED) {
+        throw httpError(404, "Lobby not found.");
+      }
+
+      if (freshLobby.game) {
+        return;
+      }
+
+      const freshParticipant = requireParticipant(freshLobby.participants, { participantId, participantToken });
+
+      if (!freshParticipant.isHost) {
+        throw httpError(403, "Only the host can start this lobby.");
+      }
+
+      const game = await tx.multiplayerGame.create({
+        data: {
+          currentRoundIndex: 0,
+          lobbyId: freshLobby.id,
+          pool,
+          poolSize: pool.length,
+          settings,
+          status: GAME_STATUSES.ACTIVE,
+        },
+      });
+
+      await createRoundForIndex(tx, game, 0);
+      await tx.multiplayerLobby.update({
+        data: {
+          settings,
+          status: LOBBY_STATUSES.STARTED,
+        },
+        where: { id: freshLobby.id },
+      });
+    });
+  } catch (error) {
+    if (error?.code !== "P2002") {
+      throw error;
     }
 
-    if (freshLobby.game) {
-      return;
-    }
+    multiplayerDiagnostic("double-start-coalesced", { lobbyId: lobby.id });
+  }
 
-    const freshParticipant = freshLobby.participants.find((candidate) => candidate.id === participantId);
-
-    if (!freshParticipant?.isHost) {
-      throw httpError(403, "Only the host can start this lobby.");
-    }
-
-    const game = await tx.multiplayerGame.create({
-      data: {
-        currentRoundIndex: 0,
-        lobbyId: freshLobby.id,
-        pool,
-        settings,
-        status: GAME_STATUSES.ACTIVE,
-      },
-    });
-
-    await createRoundForIndex(tx, game, 0);
-    await tx.multiplayerLobby.update({
-      data: {
-        settings,
-        status: LOBBY_STATUSES.STARTED,
-      },
-      where: { id: freshLobby.id },
-    });
-  });
-
-  return getMultiplayerGameState(lobby.code, { participantId });
+  return getMultiplayerGameState(lobby.code, { participantId, participantToken });
 }
 
-async function getCurrentRound(tx, game) {
+async function getCurrentRound(tx, game, { includeBids = true } = {}) {
   if (!game) {
     return null;
   }
 
-  return tx.multiplayerRound.findFirst({
-    include: {
-      bids: {
-        orderBy: { createdAt: "asc" },
-      },
-    },
+  const query = {
     where: {
       gameId: game.id,
       roundIndex: game.currentRoundIndex,
     },
-  });
+  };
+
+  if (includeBids) {
+    query.include = {
+      bids: {
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      },
+    };
+  } else {
+    query.select = {
+      bidEndsAt: true,
+      id: true,
+      revealEndsAt: true,
+      status: true,
+    };
+  }
+
+  return tx.multiplayerRound.findFirst(query);
+}
+
+async function playerSnapshotForRound(tx, game, round, { backfill = true } = {}) {
+  const existingSnapshot = parsePlayerSnapshot(round?.playerSnapshot);
+
+  if (existingSnapshot) {
+    return existingSnapshot;
+  }
+
+  const gameWithPool = game?.pool
+    ? game
+    : await tx.multiplayerGame.findUnique({
+        select: { pool: true },
+        where: { id: game.id },
+      });
+  const snapshot = playerSnapshotFromPoolItem(poolItemForRound(gameWithPool, round));
+
+  if (snapshot && backfill) {
+    await tx.multiplayerRound.update({
+      data: { playerSnapshot: snapshot },
+      where: { id: round.id },
+    });
+  }
+
+  return snapshot;
 }
 
 async function internalResolveMultiplayerRound(tx, game, round, now = new Date()) {
@@ -807,7 +1014,7 @@ async function internalResolveMultiplayerRound(tx, game, round, now = new Date()
   const roundWithBids = await tx.multiplayerRound.findUnique({
     include: {
       bids: {
-        orderBy: [{ amount: "desc" }, { createdAt: "asc" }],
+        orderBy: [{ amount: "desc" }, { createdAt: "asc" }, { id: "asc" }],
       },
     },
     where: { id: round.id },
@@ -819,7 +1026,11 @@ async function internalResolveMultiplayerRound(tx, game, round, now = new Date()
 
   const revealEndsAt = addSeconds(now, settings.revealDurationSeconds);
   const positiveWinningBid = [...roundWithBids.bids].filter((bid) => bid.amount > 0).sort(bidOrder)[0] ?? null;
-  const player = poolItemForRound(game, roundWithBids);
+  const player = await playerSnapshotForRound(tx, game, roundWithBids);
+
+  if (!player) {
+    throw httpError(409, "Current round player data is unavailable.");
+  }
   const existingRosterPick = await tx.multiplayerRosterPick.findUnique({
     where: { roundId: roundWithBids.id },
   });
@@ -850,7 +1061,7 @@ async function internalResolveMultiplayerRound(tx, game, round, now = new Date()
     const eligibleParticipants = (lobby?.participants || []).filter((participant) => {
       const stats = rosterStats.get(participant.id);
 
-      return stats && stats.count < settings.rosterSize && stats.remainingBudget >= 1;
+      return participant.isActive !== false && stats && stats.count < settings.rosterSize && stats.remainingBudget >= 1;
     });
     const richestBudget = eligibleParticipants.length
       ? Math.max(...eligibleParticipants.map((participant) => rosterStats.get(participant.id)?.remainingBudget || 0))
@@ -879,6 +1090,7 @@ async function internalResolveMultiplayerRound(tx, game, round, now = new Date()
         gameId: game.id,
         paidAmount: 1,
         participantId: winnerParticipant.id,
+        playerSnapshot: player,
         playerSeasonId: roundWithBids.playerSeasonId,
         roundId: roundWithBids.id,
       },
@@ -906,6 +1118,7 @@ async function internalResolveMultiplayerRound(tx, game, round, now = new Date()
       gameId: game.id,
       paidAmount: positiveWinningBid.amount,
       participantId: positiveWinningBid.participantId,
+      playerSnapshot: player,
       playerSeasonId: roundWithBids.playerSeasonId,
       roundId: roundWithBids.id,
     },
@@ -929,12 +1142,22 @@ async function internalResolveMultiplayerRound(tx, game, round, now = new Date()
 async function resolveMultiplayerRound(gameId, roundId) {
   const prisma = getPrismaForMultiplayerGame();
 
-  return prisma.$transaction(async (tx) => {
-    const game = await tx.multiplayerGame.findUnique({ where: { id: String(gameId || "") } });
+  return withSerializableTransaction(prisma, async (tx) => {
+    const game = await tx.multiplayerGame.findUnique({
+      select: {
+        currentRoundIndex: true,
+        id: true,
+        lobbyId: true,
+        poolSize: true,
+        settings: true,
+        status: true,
+      },
+      where: { id: String(gameId || "") },
+    });
     const round = await tx.multiplayerRound.findUnique({
       include: {
         bids: {
-          orderBy: [{ amount: "desc" }, { createdAt: "asc" }],
+          orderBy: [{ amount: "desc" }, { createdAt: "asc" }, { id: "asc" }],
         },
       },
       where: { id: String(roundId || "") },
@@ -976,13 +1199,14 @@ function rosterStatsForParticipants(participants, rosterPicks, settings) {
   return stats;
 }
 
-function shouldCompleteGame({ participants, pool, rosterPicks, settings, nextRoundIndex }) {
+function shouldCompleteGame({ participants, poolSize, rosterPicks, settings, nextRoundIndex }) {
   const rosterStats = rosterStatsForParticipants(participants, rosterPicks, settings);
-  const allRostersFull = participants.length > 0 && participants.every(
+  const activeParticipants = participants.filter((participant) => participant.isActive !== false);
+  const allRostersFull = activeParticipants.length > 0 && activeParticipants.every(
     (participant) => (rosterStats.get(participant.id)?.count || 0) >= settings.rosterSize,
   );
-  const poolExhausted = nextRoundIndex >= pool.length;
-  const eligibleParticipants = participants.filter((participant) => {
+  const poolExhausted = nextRoundIndex >= poolSize;
+  const eligibleParticipants = activeParticipants.filter((participant) => {
     const stats = rosterStats.get(participant.id);
 
     return (
@@ -992,7 +1216,24 @@ function shouldCompleteGame({ participants, pool, rosterPicks, settings, nextRou
     );
   });
 
-  return allRostersFull || poolExhausted || eligibleParticipants.length === 0;
+  return activeParticipants.length === 0 || allRostersFull || poolExhausted || eligibleParticipants.length === 0;
+}
+
+async function gameWithPoolForRoundCreation(tx, game) {
+  if (Array.isArray(game?.pool)) {
+    return game;
+  }
+
+  const storedPool = await tx.multiplayerGame.findUnique({
+    select: { pool: true, poolSize: true },
+    where: { id: game.id },
+  });
+
+  return {
+    ...game,
+    pool: storedPool?.pool,
+    poolSize: storedPool?.poolSize ?? game.poolSize,
+  };
 }
 
 async function internalAdvanceMultiplayerRound(tx, game, round, now = new Date()) {
@@ -1005,7 +1246,6 @@ async function internalAdvanceMultiplayerRound(tx, game, round, now = new Date()
   }
 
   const settings = normalizeGameSettings(game.settings);
-  const pool = parsePool(game);
   const lobby = await tx.multiplayerLobby.findUnique({
     include: lobbyParticipantInclude,
     where: { id: game.lobbyId },
@@ -1024,7 +1264,7 @@ async function internalAdvanceMultiplayerRound(tx, game, round, now = new Date()
     shouldCompleteGame({
       nextRoundIndex,
       participants: lobby?.participants || [],
-      pool,
+      poolSize: game.poolSize,
       rosterPicks,
       settings,
     })
@@ -1042,12 +1282,14 @@ async function internalAdvanceMultiplayerRound(tx, game, round, now = new Date()
     return { advanced: true, game: completedGame };
   }
 
+  const gameWithPool = await gameWithPoolForRoundCreation(tx, game);
+  const pool = parsePool(gameWithPool);
   const updatedGame = await tx.multiplayerGame.update({
     data: { currentRoundIndex: nextRoundIndex },
     where: { id: game.id },
   });
 
-  await createRoundForIndex(tx, updatedGame, nextRoundIndex, now);
+  await createRoundForIndex(tx, { ...updatedGame, pool }, nextRoundIndex, now);
 
   return { advanced: true, game: updatedGame };
 }
@@ -1055,8 +1297,18 @@ async function internalAdvanceMultiplayerRound(tx, game, round, now = new Date()
 async function advanceMultiplayerRound(gameId) {
   const prisma = getPrismaForMultiplayerGame();
 
-  return prisma.$transaction(async (tx) => {
-    const game = await tx.multiplayerGame.findUnique({ where: { id: String(gameId || "") } });
+  return withSerializableTransaction(prisma, async (tx) => {
+    const game = await tx.multiplayerGame.findUnique({
+      select: {
+        currentRoundIndex: true,
+        id: true,
+        lobbyId: true,
+        poolSize: true,
+        settings: true,
+        status: true,
+      },
+      where: { id: String(gameId || "") },
+    });
     const round = await getCurrentRound(tx, game);
 
     if (!game) {
@@ -1069,10 +1321,36 @@ async function advanceMultiplayerRound(gameId) {
 
 async function syncMultiplayerGameState(gameId) {
   const prisma = getPrismaForMultiplayerGame();
+  const id = String(gameId || "");
+  const gameCursorSelect = {
+    currentRoundIndex: true,
+    id: true,
+    lobbyId: true,
+    poolSize: true,
+    settings: true,
+    status: true,
+  };
 
   for (let attempt = 0; attempt < 4; attempt += 1) {
-    const progressed = await prisma.$transaction(async (tx) => {
-      const game = await tx.multiplayerGame.findUnique({ where: { id: String(gameId || "") } });
+    const cursorGame = await prisma.multiplayerGame.findUnique({ select: gameCursorSelect, where: { id } });
+
+    if (!cursorGame || cursorGame.status === GAME_STATUSES.COMPLETED) {
+      break;
+    }
+
+    const cursorRound = await getCurrentRound(prisma, cursorGame, { includeBids: false });
+    const cursorNow = new Date();
+    const needsMutation =
+      !cursorRound ||
+      (cursorRound.status === ROUND_STATUSES.BIDDING && cursorNow >= cursorRound.bidEndsAt) ||
+      (cursorRound.status === ROUND_STATUSES.REVEALED && cursorRound.revealEndsAt && cursorNow >= cursorRound.revealEndsAt);
+
+    if (!needsMutation) {
+      break;
+    }
+
+    const progressed = await withSerializableTransaction(prisma, async (tx) => {
+      const game = await tx.multiplayerGame.findUnique({ select: gameCursorSelect, where: { id } });
 
       if (!game || game.status === GAME_STATUSES.COMPLETED) {
         return false;
@@ -1082,9 +1360,7 @@ async function syncMultiplayerGameState(gameId) {
       const now = new Date();
 
       if (!round) {
-        const pool = parsePool(game);
-
-        if (game.currentRoundIndex >= pool.length) {
+        if (game.currentRoundIndex >= game.poolSize) {
           await tx.multiplayerGame.update({
             data: { status: GAME_STATUSES.COMPLETED },
             where: { id: game.id },
@@ -1096,7 +1372,8 @@ async function syncMultiplayerGameState(gameId) {
           return true;
         }
 
-        await createRoundForIndex(tx, game, game.currentRoundIndex, now);
+        const gameWithPool = await gameWithPoolForRoundCreation(tx, game);
+        await createRoundForIndex(tx, gameWithPool, game.currentRoundIndex, now);
         return true;
       }
 
@@ -1113,25 +1390,29 @@ async function syncMultiplayerGameState(gameId) {
       return false;
     });
 
+    multiplayerDiagnostic("sync", { gameId: id, progressed });
+
     if (!progressed) {
       break;
     }
   }
 }
 
-async function submitMultiplayerBid({ amount, codeOrId, participantId, roundId }) {
+async function submitMultiplayerBid({ amount, codeOrId, participantId, participantToken, roundId }) {
   const prisma = getPrismaForMultiplayerGame();
-  const parsedAmount = Number(amount);
+  const parsedAmount = amount;
 
-  if (!Number.isInteger(parsedAmount) || parsedAmount < 0) {
+  if (typeof parsedAmount !== "number" || !Number.isSafeInteger(parsedAmount) || parsedAmount < 0) {
     throw httpError(400, "Bid amount must be a whole number.");
   }
 
   const lobbyCode = String(codeOrId || "");
   const participantIdValue = String(participantId || "");
+  const participantTokenValue = String(participantToken || "");
+  const roundIdValue = String(roundId || "");
 
   try {
-    await prisma.$transaction(async (tx) => {
+    await withSerializableTransaction(prisma, async (tx) => {
       const lobby = await findLobbyByCodeOrId(tx, lobbyCode, lobbyGameInclude());
 
       if (!lobby || lobby.status === LOBBY_STATUSES.ABANDONED) {
@@ -1142,17 +1423,16 @@ async function submitMultiplayerBid({ amount, codeOrId, participantId, roundId }
         throw httpError(409, "This multiplayer game is not accepting bids.");
       }
 
-      const participant = lobby.participants.find((candidate) => candidate.id === participantIdValue);
-
-      if (!participant) {
-        throw httpError(403, "Participant is not in this lobby.");
-      }
+      const participant = requireParticipant(lobby.participants, {
+        participantId: participantIdValue,
+        participantToken: participantTokenValue,
+      });
 
       const settings = normalizeGameSettings(lobby.game.settings);
       const round = await getCurrentRound(tx, lobby.game);
       const now = new Date();
 
-      if (!round || round.id !== roundId || round.status !== ROUND_STATUSES.BIDDING) {
+      if (!round || round.id !== roundIdValue || round.status !== ROUND_STATUSES.BIDDING) {
         throw httpError(409, "This round is not accepting bids.");
       }
 
@@ -1161,6 +1441,11 @@ async function submitMultiplayerBid({ amount, codeOrId, participantId, roundId }
       }
 
       const rosterPicks = await tx.multiplayerRosterPick.findMany({
+        select: {
+          finalScore: true,
+          paidAmount: true,
+          participantId: true,
+        },
         where: {
           gameId: lobby.game.id,
         },
@@ -1182,20 +1467,43 @@ async function submitMultiplayerBid({ amount, codeOrId, participantId, roundId }
         throw httpError(400, "Bid cannot exceed remaining salary cap.");
       }
 
-      await tx.multiplayerBid.create({
-        data: {
-          amount: parsedAmount,
-          participantId: participant.id,
-          roundId: round.id,
-        },
-      });
+      if (new Date() >= round.bidEndsAt) {
+        throw httpError(409, "Bidding has ended for this player.");
+      }
 
-      const rosterStats = rosterStatsForParticipants(lobby.participants, rosterPicks, settings);
-      const submissionParticipantIds = lobby.participants
+      if (settings.allowBidUpdates) {
+        await tx.multiplayerBid.upsert({
+          create: {
+            amount: parsedAmount,
+            participantId: participant.id,
+            roundId: round.id,
+          },
+          update: { amount: parsedAmount },
+          where: {
+            roundId_participantId: {
+              participantId: participant.id,
+              roundId: round.id,
+            },
+          },
+        });
+      } else {
+        await tx.multiplayerBid.create({
+          data: {
+            amount: parsedAmount,
+            participantId: participant.id,
+            roundId: round.id,
+          },
+        });
+      }
+
+      if (!settings.allowBidUpdates) {
+        const rosterStats = rosterStatsForParticipants(lobby.participants, rosterPicks, settings);
+        const submissionParticipantIds = lobby.participants
         .filter((candidate) => {
           const stats = rosterStats.get(candidate.id);
 
           return (
+            candidate.isActive !== false &&
             stats &&
             stats.count < settings.rosterSize &&
             stats.remainingBudget >= settings.minimumBid
@@ -1203,16 +1511,17 @@ async function submitMultiplayerBid({ amount, codeOrId, participantId, roundId }
         })
         .map((candidate) => candidate.id);
 
-      if (submissionParticipantIds.length) {
-        const submissionCount = await tx.multiplayerBid.count({
-          where: {
-            participantId: { in: submissionParticipantIds },
-            roundId: round.id,
-          },
-        });
+        if (submissionParticipantIds.length) {
+          const submissionCount = await tx.multiplayerBid.count({
+            where: {
+              participantId: { in: submissionParticipantIds },
+              roundId: round.id,
+            },
+          });
 
-        if (submissionCount >= submissionParticipantIds.length) {
-          await internalResolveMultiplayerRound(tx, lobby.game, round, now);
+          if (submissionCount >= submissionParticipantIds.length) {
+            await internalResolveMultiplayerRound(tx, lobby.game, round, new Date());
+          }
         }
       }
     });
@@ -1224,15 +1533,10 @@ async function submitMultiplayerBid({ amount, codeOrId, participantId, roundId }
     throw error;
   }
 
-  return getMultiplayerGameState(lobbyCode, { participantId: participantIdValue });
-}
-
-function bestPickForRoster(picks) {
-  return [...picks].sort((first, second) => second.finalScore - first.finalScore)[0] ?? null;
-}
-
-function mostExpensivePickForRoster(picks) {
-  return [...picks].sort((first, second) => second.paidAmount - first.paidAmount)[0] ?? null;
+  return getMultiplayerGameState(lobbyCode, {
+    participantId: participantIdValue,
+    participantToken: participantTokenValue,
+  });
 }
 
 function projectedRecordForScore(score) {
@@ -1262,23 +1566,20 @@ function projectedRecordForScore(score) {
   };
 }
 
-function minimalRosterPick(pick) {
+function resultRosterPick(pick) {
   if (!pick) {
     return null;
   }
 
-  const rawStats = pick.player?.rawStats || {};
+  const rawStats = pick.rawStats || {};
   const points = rawStats.ppg ?? null;
   const rebounds = rawStats.rpg ?? null;
   const assists = rawStats.apg ?? null;
 
   return {
-    awardReason: pick.awardReason ?? null,
-    baseScore: pick.baseScore,
     finalScore: pick.finalScore,
     paidAmount: pick.paidAmount,
     playerName: pick.playerName,
-    playerSeasonId: pick.playerSeasonId,
     seasonLabel: pick.seasonLabel,
     stats: {
       assists,
@@ -1295,44 +1596,80 @@ function minimalRosterPick(pick) {
   };
 }
 
-function buildRosterPick(pick, pool, roundById = new Map()) {
-  const player = pool.find((item) => item.playerSeasonId === pick.playerSeasonId) ?? null;
+async function hydrateSnapshotMap(tx, gameId, rounds = [], rosterPicks = []) {
+  const snapshotByPlayerSeasonId = new Map();
+
+  for (const record of [...rounds, ...rosterPicks]) {
+    const snapshot = parsePlayerSnapshot(record.playerSnapshot);
+
+    if (snapshot?.playerSeasonId) {
+      snapshotByPlayerSeasonId.set(snapshot.playerSeasonId, snapshot);
+    }
+  }
+
+  const needsLegacyPool = [...rounds, ...rosterPicks].some(
+    (record) => record.playerSeasonId && !snapshotByPlayerSeasonId.has(record.playerSeasonId),
+  );
+
+  if (needsLegacyPool) {
+    const legacyGame = await tx.multiplayerGame.findUnique({
+      select: { pool: true },
+      where: { id: gameId },
+    });
+
+    for (const item of parsePool(legacyGame)) {
+      const snapshot = playerSnapshotFromPoolItem(item);
+
+      if (snapshot?.playerSeasonId) {
+        snapshotByPlayerSeasonId.set(snapshot.playerSeasonId, snapshot);
+      }
+    }
+  }
+
+  return snapshotByPlayerSeasonId;
+}
+
+function buildRosterPick(pick, snapshotByPlayerSeasonId, roundById = new Map()) {
+  const snapshot = parsePlayerSnapshot(pick.playerSnapshot) ?? snapshotByPlayerSeasonId.get(pick.playerSeasonId) ?? null;
   const round = roundById.get(pick.roundId) ?? null;
 
   return {
     awardReason: roundAwardReason(round),
-    baseScore: pick.baseScore,
     createdAt: pick.createdAt,
     finalScore: pick.finalScore,
     id: pick.id,
     paidAmount: pick.paidAmount,
-    player,
-    playerName: player?.playerName ?? "Unknown Player",
+    playerName: snapshot?.playerName ?? "Unknown Player",
     playerSeasonId: pick.playerSeasonId,
+    rawStats: snapshot?.rawStats ?? {},
     roundId: pick.roundId,
-    seasonLabel: player?.seasonLabel ?? null,
-    team: player?.team ?? null,
+    seasonLabel: snapshot?.seasonLabel ?? null,
+    team: snapshot?.team ?? null,
   };
 }
 
-function buildRosters({ participants, pool, rosterPicks, rounds = [], settings }) {
+function buildRosters({ participants, rosterPicks, rounds = [], settings, snapshotByPlayerSeasonId }) {
   const roundById = new Map(rounds.map((round) => [round.id, round]));
+  const picksByParticipantId = new Map(participants.map((participant) => [participant.id, []]));
+
+  for (const pick of rosterPicks) {
+    const participantPicks = picksByParticipantId.get(pick.participantId);
+
+    if (participantPicks) {
+      participantPicks.push(pick);
+    }
+  }
 
   return participants.map((participant) => {
-    const picks = rosterPicks
-      .filter((pick) => pick.participantId === participant.id)
+    const picks = (picksByParticipantId.get(participant.id) || [])
       .sort((first, second) => new Date(first.createdAt).getTime() - new Date(second.createdAt).getTime())
-      .map((pick) => buildRosterPick(pick, pool, roundById));
+      .map((pick) => buildRosterPick(pick, snapshotByPlayerSeasonId, roundById));
     const spent = picks.reduce((sum, pick) => sum + pick.paidAmount, 0);
     const totalScore = rounded(picks.reduce((sum, pick) => sum + pick.finalScore, 0), 2);
-    const bestPick = bestPickForRoster(picks);
-    const mostExpensivePick = mostExpensivePickForRoster(picks);
 
     return {
-      bestPick,
       count: picks.length,
       isFull: picks.length >= settings.rosterSize,
-      mostExpensivePick,
       participantId: participant.id,
       participantName: participant.name,
       picks,
@@ -1344,44 +1681,22 @@ function buildRosters({ participants, pool, rosterPicks, rounds = [], settings }
   });
 }
 
-function buildResultsPayload(state) {
-  const rosterByParticipantId = new Map(state.rosters.map((roster) => [roster.participantId, roster]));
-  const standings = state.standings.map((standing) => {
-    const roster = rosterByParticipantId.get(standing.participantId);
-
-    return {
-      bestPick: minimalRosterPick(standing.bestPick),
-      mostExpensivePick: minimalRosterPick(standing.mostExpensivePick),
-      name: standing.participantName,
-      participantId: standing.participantId,
-      rank: standing.rank,
-      remainingBudget: standing.remainingBudget,
-      rosterCount: roster?.count ?? standing.roster.length,
-      projectedRecord: projectedRecordForScore(standing.totalScore),
-      totalScore: standing.totalScore,
-      totalSpent: standing.spent,
-    };
-  });
-  const rankByParticipantId = new Map(standings.map((standing) => [standing.participantId, standing.rank]));
-  const rosters = state.rosters.map((roster) => ({
-    name: roster.participantName,
-    participantId: roster.participantId,
-    picks: roster.picks.map(minimalRosterPick).filter(Boolean),
-    rank: rankByParticipantId.get(roster.participantId) ?? null,
-    remainingBudget: roster.remainingBudget,
-    rosterCount: roster.count,
-    rosterSize: roster.rosterSize,
-    projectedRecord: projectedRecordForScore(roster.totalScore),
-    totalScore: roster.totalScore,
-    totalSpent: roster.spent,
-  }));
-
+function activeRoster(roster) {
   return {
-    game: state.game,
-    lobby: state.lobby,
-    participants: state.participants,
-    rosters,
-    standings,
+    count: roster.count,
+    isFull: roster.isFull,
+    participantId: roster.participantId,
+    participantName: roster.participantName,
+    picks: roster.picks.map((pick) => ({
+      id: pick.id,
+      paidAmount: pick.paidAmount,
+      playerName: pick.playerName,
+      seasonLabel: pick.seasonLabel,
+      team: pick.team,
+    })),
+    remainingBudget: roster.remainingBudget,
+    rosterSize: roster.rosterSize,
+    totalScore: roster.totalScore,
   };
 }
 
@@ -1406,9 +1721,7 @@ function buildStandings(rosters) {
       previousRoster.spent === roster.spent;
 
     standings.push({
-      bestPick: roster.bestPick,
       isTie: Boolean(tiedWithPrevious),
-      mostExpensivePick: roster.mostExpensivePick,
       participantId: roster.participantId,
       participantName: roster.participantName,
       rank: tiedWithPrevious && previousStanding ? previousStanding.rank : index + 1,
@@ -1422,9 +1735,67 @@ function buildStandings(rosters) {
   return standings;
 }
 
-async function buildFullGameState(tx, lobbyId, { participantId = null } = {}) {
+async function buildFullGameState(tx, lobbyId, { participantId = null, participantToken = null } = {}) {
   const lobby = await tx.multiplayerLobby.findUnique({
-    include: lobbyGameInclude(),
+    select: {
+      code: true,
+      id: true,
+      participants: {
+        orderBy: { joinedAt: "asc" },
+        select: {
+          id: true,
+          isActive: true,
+          isHost: true,
+          joinedAt: true,
+          name: true,
+          sessionToken: true,
+        },
+      },
+      settings: true,
+      status: true,
+      game: {
+        select: {
+          currentRoundIndex: true,
+          id: true,
+          poolSize: true,
+          rosterPicks: {
+            orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+            select: {
+              createdAt: true,
+              finalScore: true,
+              id: true,
+              paidAmount: true,
+              participantId: true,
+              playerSeasonId: true,
+              playerSnapshot: true,
+              roundId: true,
+            },
+          },
+          rounds: {
+            orderBy: [{ roundIndex: "desc" }, { id: "asc" }],
+            take: 1,
+            select: {
+              bidEndsAt: true,
+              bids: {
+                orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+                select: { amount: true, id: true, participantId: true },
+              },
+              id: true,
+              noBid: true,
+              playerSeasonId: true,
+              playerSnapshot: true,
+              revealEndsAt: true,
+              roundIndex: true,
+              status: true,
+              winnerParticipantId: true,
+              winningBid: true,
+            },
+          },
+          settings: true,
+          status: true,
+        },
+      },
+    },
     where: { id: lobbyId },
   });
 
@@ -1432,8 +1803,11 @@ async function buildFullGameState(tx, lobbyId, { participantId = null } = {}) {
     throw httpError(404, "Lobby not found.");
   }
 
+  const viewer = viewerParticipantForCredentials(lobby.participants, {
+    participantId,
+    participantToken,
+  });
   const participants = lobby.participants.map(serializeParticipant);
-  const participantById = new Map(participants.map((participant) => [participant.id, participant]));
 
   if (!lobby.game) {
     return {
@@ -1442,68 +1816,51 @@ async function buildFullGameState(tx, lobbyId, { participantId = null } = {}) {
       currentPlayer: null,
       currentRound: null,
       game: null,
-      highestBid: null,
       lobby: serializeLobby(lobby),
       participants,
       rosters: [],
       serverTime: new Date(),
-      standings: [],
     };
   }
 
   const settings = normalizeGameSettings(lobby.game.settings);
-  const pool = parsePool(lobby.game);
-  const [currentRound, rosterPicks, rounds] = await Promise.all([
-    getCurrentRound(tx, lobby.game),
-    tx.multiplayerRosterPick.findMany({
-      orderBy: { createdAt: "asc" },
-      where: { gameId: lobby.game.id },
-    }),
-    tx.multiplayerRound.findMany({
-      where: { gameId: lobby.game.id },
-    }),
-  ]);
+  const currentRound = lobby.game.rounds[0] ?? null;
+  const rosterPicks = lobby.game.rosterPicks;
+  const rounds = currentRound ? [currentRound] : [];
+  const snapshotByPlayerSeasonId = await hydrateSnapshotMap(tx, lobby.game.id, rounds, rosterPicks);
   const shouldRevealAllBidAmounts =
     Boolean(currentRound) &&
-    currentRound.status !== ROUND_STATUSES.BIDDING;
+    currentRound.status !== ROUND_STATUSES.BIDDING &&
+    settings.revealAllBidsAfterRound;
   const bids = (currentRound?.bids || []).map((bid) =>
-    serializeBid(bid, participantById, {
+    serializeBid(bid, {
       revealAmount: shouldRevealAllBidAmounts,
-      viewerParticipantId: participantId,
+      viewerParticipantId: viewer?.id ?? null,
     }),
   );
-  const highestBidRaw =
-    currentRound?.status === ROUND_STATUSES.BIDDING
-      ? null
-      : (currentRound?.bids || []).find((bid) => bid.participantId === currentRound?.winnerParticipantId) ?? null;
-  const highestBid = highestBidRaw
-    ? serializeBid(highestBidRaw, participantById, {
-      revealAmount: true,
-      viewerParticipantId: participantId,
-    })
+  const currentSnapshot = currentRound
+    ? parsePlayerSnapshot(currentRound.playerSnapshot) ?? snapshotByPlayerSeasonId.get(currentRound.playerSeasonId) ?? null
     : null;
-  const currentPlayer = currentRound ? poolItemForRound(lobby.game, currentRound) : null;
   const rosters = buildRosters({
     participants,
-    pool,
     rosterPicks,
     rounds,
     settings,
+    snapshotByPlayerSeasonId,
   });
-  const budgets = Object.fromEntries(rosters.map((roster) => [roster.participantId, roster.remainingBudget]));
+  const publicRosters = rosters.map(activeRoster);
+  const budgets = Object.fromEntries(publicRosters.map((roster) => [roster.participantId, roster.remainingBudget]));
 
   return {
     bids,
     budgets,
-    currentPlayer,
+    currentPlayer: serializeCurrentPlayer(currentSnapshot, settings),
     currentRound: serializeRound(currentRound),
-    game: serializeGame(lobby.game, pool),
-    highestBid,
+    game: serializeGame(lobby.game),
     lobby: serializeLobby(lobby),
     participants,
-    rosters,
+    rosters: publicRosters,
     serverTime: new Date(),
-    standings: buildStandings(rosters),
   };
 }
 
@@ -1515,11 +1872,20 @@ async function getMultiplayerGameState(codeOrId, options = {}) {
     throw httpError(404, "Lobby not found.");
   }
 
+  viewerParticipantForCredentials(lobby.participants, options);
+
   if (lobby.game) {
     await syncMultiplayerGameState(lobby.game.id);
   }
 
-  return buildFullGameState(prisma, lobby.id, options);
+  const state = await buildFullGameState(prisma, lobby.id, options);
+  multiplayerDiagnostic("state-response", {
+    bytes: Buffer.byteLength(JSON.stringify(state)),
+    gameId: state.game?.id ?? null,
+    roundStatus: state.currentRound?.status ?? null,
+  });
+
+  return state;
 }
 
 async function getMultiplayerResults(codeOrId) {
@@ -1536,13 +1902,89 @@ async function getMultiplayerResults(codeOrId) {
 
   await syncMultiplayerGameState(lobby.game.id);
 
-  const state = await buildFullGameState(prisma, lobby.id);
+  const resultLobby = await prisma.multiplayerLobby.findUnique({
+    select: {
+      code: true,
+      id: true,
+      participants: {
+        orderBy: { joinedAt: "asc" },
+        select: { id: true, isActive: true, isHost: true, joinedAt: true, name: true },
+      },
+      status: true,
+      game: {
+        select: {
+          currentRoundIndex: true,
+          id: true,
+          poolSize: true,
+          rosterPicks: {
+            orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+            select: {
+              createdAt: true,
+              finalScore: true,
+              id: true,
+              paidAmount: true,
+              participantId: true,
+              playerSeasonId: true,
+              playerSnapshot: true,
+              roundId: true,
+            },
+          },
+          rounds: {
+            select: { id: true, noBid: true, winnerParticipantId: true },
+          },
+          settings: true,
+          status: true,
+        },
+      },
+    },
+    where: { id: lobby.id },
+  });
 
-  if (state.game?.status !== GAME_STATUSES.COMPLETED) {
+  if (!resultLobby?.game || resultLobby.game.status !== GAME_STATUSES.COMPLETED) {
     throw httpError(409, "Game is still in progress.");
   }
 
-  return buildResultsPayload(state);
+  const participants = resultLobby.participants.map(serializeParticipant);
+  const settings = normalizeGameSettings(resultLobby.game.settings);
+  const snapshotByPlayerSeasonId = await hydrateSnapshotMap(
+    prisma,
+    resultLobby.game.id,
+    resultLobby.game.rounds,
+    resultLobby.game.rosterPicks,
+  );
+  const rosters = buildRosters({
+    participants,
+    rosterPicks: resultLobby.game.rosterPicks,
+    rounds: resultLobby.game.rounds,
+    settings,
+    snapshotByPlayerSeasonId,
+  });
+  const internalStandings = buildStandings(rosters);
+  const standings = internalStandings.map((standing) => ({
+    name: standing.participantName,
+    participantId: standing.participantId,
+    projectedRecord: projectedRecordForScore(standing.totalScore),
+    rank: standing.rank,
+    remainingBudget: standing.remainingBudget,
+    totalScore: standing.totalScore,
+  }));
+  const rankByParticipantId = new Map(standings.map((standing) => [standing.participantId, standing.rank]));
+
+  return {
+    game: serializeResultsGame(resultLobby.game),
+    lobby: serializeResultsLobby(resultLobby),
+    participants,
+    rosters: rosters.map((roster) => ({
+      name: roster.participantName,
+      participantId: roster.participantId,
+      picks: roster.picks.map(resultRosterPick).filter(Boolean),
+      projectedRecord: projectedRecordForScore(roster.totalScore),
+      rank: rankByParticipantId.get(roster.participantId) ?? null,
+      remainingBudget: roster.remainingBudget,
+      totalScore: roster.totalScore,
+    })),
+    standings,
+  };
 }
 
 module.exports = {
