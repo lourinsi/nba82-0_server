@@ -15,6 +15,7 @@ const {
 } = require("./multiplayerLobbyRepository");
 const {
   getMultiplayerGameState,
+  getMultiplayerResults,
   startMultiplayerGame,
   submitMultiplayerBid,
 } = require("./multiplayerGameRepository");
@@ -228,6 +229,15 @@ app.get("/api/mystery-draft/multiplayer/games/:codeOrId/state", async (req, res,
     res.json(await getMultiplayerGameState(req.params.codeOrId, {
       participantId: req.query?.participantId,
     }));
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.get("/api/mystery-draft/multiplayer/games/:codeOrId/results", async (req, res, next) => {
+  try {
+    res.set("Cache-Control", "no-store");
+    res.json(await getMultiplayerResults(req.params.codeOrId));
   } catch (error) {
     next(error);
   }

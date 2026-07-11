@@ -569,7 +569,16 @@ function serializeRound(round) {
     return null;
   }
 
+  const awardReason = round.noBid
+    ? round.winnerParticipantId
+      ? "richest_no_bid"
+      : "skipped"
+    : round.winnerParticipantId
+      ? "highest_bid"
+      : null;
+
   return {
+    awardReason,
     bidEndsAt: round.bidEndsAt,
     bidStartedAt: round.bidStartedAt,
     gameId: round.gameId,
@@ -654,6 +663,18 @@ function addSeconds(date, seconds) {
 
 function bidOrder(first, second) {
   return second.amount - first.amount || new Date(first.createdAt).getTime() - new Date(second.createdAt).getTime();
+}
+
+function roundAwardReason(round) {
+  if (!round) {
+    return null;
+  }
+
+  if (round.noBid) {
+    return round.winnerParticipantId ? "richest_no_bid" : "skipped";
+  }
+
+  return round.winnerParticipantId ? "highest_bid" : null;
 }
 
 async function createRoundForIndex(tx, game, roundIndex, now = new Date()) {
@@ -797,29 +818,94 @@ async function internalResolveMultiplayerRound(tx, game, round, now = new Date()
   }
 
   const revealEndsAt = addSeconds(now, settings.revealDurationSeconds);
-  const winningBid = [...roundWithBids.bids].filter((bid) => bid.amount > 0).sort(bidOrder)[0] ?? null;
+  const positiveWinningBid = [...roundWithBids.bids].filter((bid) => bid.amount > 0).sort(bidOrder)[0] ?? null;
+  const player = poolItemForRound(game, roundWithBids);
+  const existingRosterPick = await tx.multiplayerRosterPick.findUnique({
+    where: { roundId: roundWithBids.id },
+  });
 
-  if (!winningBid) {
+  if (existingRosterPick) {
+    return tx.multiplayerRound.update({
+      data: {
+        noBid: !positiveWinningBid,
+        resolvedAt: now,
+        revealEndsAt,
+        status: ROUND_STATUSES.REVEALED,
+        winnerParticipantId: existingRosterPick.participantId,
+        winningBid: existingRosterPick.paidAmount,
+      },
+      where: { id: roundWithBids.id },
+    });
+  }
+
+  if (!positiveWinningBid) {
+    const lobby = await tx.multiplayerLobby.findUnique({
+      include: lobbyParticipantInclude,
+      where: { id: game.lobbyId },
+    });
+    const rosterPicks = await tx.multiplayerRosterPick.findMany({
+      where: { gameId: game.id },
+    });
+    const rosterStats = rosterStatsForParticipants(lobby?.participants || [], rosterPicks, settings);
+    const eligibleParticipants = (lobby?.participants || []).filter((participant) => {
+      const stats = rosterStats.get(participant.id);
+
+      return stats && stats.count < settings.rosterSize && stats.remainingBudget >= 1;
+    });
+    const richestBudget = eligibleParticipants.length
+      ? Math.max(...eligibleParticipants.map((participant) => rosterStats.get(participant.id)?.remainingBudget || 0))
+      : 0;
+    const richestParticipants = eligibleParticipants.filter(
+      (participant) => (rosterStats.get(participant.id)?.remainingBudget || 0) === richestBudget,
+    );
+    const winnerParticipant = richestParticipants.length ? randomItem(richestParticipants) : null;
+
+    if (!winnerParticipant) {
+      return tx.multiplayerRound.update({
+        data: {
+          noBid: true,
+          resolvedAt: now,
+          revealEndsAt,
+          status: ROUND_STATUSES.REVEALED,
+        },
+        where: { id: roundWithBids.id },
+      });
+    }
+
+    const rosterPick = await tx.multiplayerRosterPick.upsert({
+      create: {
+        baseScore: Number(player?.baseScore || 0),
+        finalScore: Number(player?.finalScore ?? player?.baseScore ?? 0),
+        gameId: game.id,
+        paidAmount: 1,
+        participantId: winnerParticipant.id,
+        playerSeasonId: roundWithBids.playerSeasonId,
+        roundId: roundWithBids.id,
+      },
+      update: {},
+      where: { roundId: roundWithBids.id },
+    });
+
     return tx.multiplayerRound.update({
       data: {
         noBid: true,
         resolvedAt: now,
         revealEndsAt,
         status: ROUND_STATUSES.REVEALED,
+        winnerParticipantId: rosterPick.participantId,
+        winningBid: rosterPick.paidAmount,
       },
       where: { id: roundWithBids.id },
     });
   }
 
-  const player = poolItemForRound(game, roundWithBids);
-
-  await tx.multiplayerRosterPick.upsert({
+  const rosterPick = await tx.multiplayerRosterPick.upsert({
     create: {
       baseScore: Number(player?.baseScore || 0),
       finalScore: Number(player?.finalScore ?? player?.baseScore ?? 0),
       gameId: game.id,
-      paidAmount: winningBid.amount,
-      participantId: winningBid.participantId,
+      paidAmount: positiveWinningBid.amount,
+      participantId: positiveWinningBid.participantId,
       playerSeasonId: roundWithBids.playerSeasonId,
       roundId: roundWithBids.id,
     },
@@ -833,8 +919,8 @@ async function internalResolveMultiplayerRound(tx, game, round, now = new Date()
       resolvedAt: now,
       revealEndsAt,
       status: ROUND_STATUSES.REVEALED,
-      winnerParticipantId: winningBid.participantId,
-      winningBid: winningBid.amount,
+      winnerParticipantId: rosterPick.participantId,
+      winningBid: rosterPick.paidAmount,
     },
     where: { id: roundWithBids.id },
   });
@@ -902,7 +988,7 @@ function shouldCompleteGame({ participants, pool, rosterPicks, settings, nextRou
     return (
       stats &&
       stats.count < settings.rosterSize &&
-      stats.remainingBudget >= settings.minimumBid
+      stats.remainingBudget >= 1
     );
   });
 
@@ -1149,10 +1235,72 @@ function mostExpensivePickForRoster(picks) {
   return [...picks].sort((first, second) => second.paidAmount - first.paidAmount)[0] ?? null;
 }
 
-function buildRosterPick(pick, pool) {
-  const player = pool.find((item) => item.playerSeasonId === pick.playerSeasonId) ?? null;
+function projectedRecordForScore(score) {
+  const numericScore = Number(score || 0);
+  const tiers = [
+    { minScore: 540, wins: 82 },
+    { minScore: 500, wins: 78 },
+    { minScore: 460, wins: 74 },
+    { minScore: 410, wins: 68 },
+    { minScore: 360, wins: 61 },
+    { minScore: 310, wins: 56 },
+    { minScore: 260, wins: 51 },
+    { minScore: 210, wins: 46 },
+    { minScore: 160, wins: 40 },
+    { minScore: 110, wins: 34 },
+    { minScore: 70, wins: 28 },
+    { minScore: 40, wins: 20 },
+    { minScore: 20, wins: 12 },
+    { minScore: Number.NEGATIVE_INFINITY, wins: 4 },
+  ];
+  const tier = tiers.find((candidate) => numericScore >= candidate.minScore) ?? tiers[tiers.length - 1];
+  const wins = Math.max(0, Math.min(82, tier.wins));
 
   return {
+    losses: 82 - wins,
+    wins,
+  };
+}
+
+function minimalRosterPick(pick) {
+  if (!pick) {
+    return null;
+  }
+
+  const rawStats = pick.player?.rawStats || {};
+  const points = rawStats.ppg ?? null;
+  const rebounds = rawStats.rpg ?? null;
+  const assists = rawStats.apg ?? null;
+
+  return {
+    awardReason: pick.awardReason ?? null,
+    baseScore: pick.baseScore,
+    finalScore: pick.finalScore,
+    paidAmount: pick.paidAmount,
+    playerName: pick.playerName,
+    playerSeasonId: pick.playerSeasonId,
+    seasonLabel: pick.seasonLabel,
+    stats: {
+      assists,
+      points,
+      pra:
+        [points, rebounds, assists].every((value) => typeof value === "number" && Number.isFinite(value))
+          ? rounded(points + rebounds + assists, 1)
+          : null,
+      rebounds,
+      tsStarPct: rawStats.tsStarPct ?? null,
+      ws48: rawStats.weightedWs48 ?? null,
+    },
+    team: pick.team,
+  };
+}
+
+function buildRosterPick(pick, pool, roundById = new Map()) {
+  const player = pool.find((item) => item.playerSeasonId === pick.playerSeasonId) ?? null;
+  const round = roundById.get(pick.roundId) ?? null;
+
+  return {
+    awardReason: roundAwardReason(round),
     baseScore: pick.baseScore,
     createdAt: pick.createdAt,
     finalScore: pick.finalScore,
@@ -1167,12 +1315,14 @@ function buildRosterPick(pick, pool) {
   };
 }
 
-function buildRosters({ participants, pool, rosterPicks, settings }) {
+function buildRosters({ participants, pool, rosterPicks, rounds = [], settings }) {
+  const roundById = new Map(rounds.map((round) => [round.id, round]));
+
   return participants.map((participant) => {
     const picks = rosterPicks
       .filter((pick) => pick.participantId === participant.id)
       .sort((first, second) => new Date(first.createdAt).getTime() - new Date(second.createdAt).getTime())
-      .map((pick) => buildRosterPick(pick, pool));
+      .map((pick) => buildRosterPick(pick, pool, roundById));
     const spent = picks.reduce((sum, pick) => sum + pick.paidAmount, 0);
     const totalScore = rounded(picks.reduce((sum, pick) => sum + pick.finalScore, 0), 2);
     const bestPick = bestPickForRoster(picks);
@@ -1192,6 +1342,47 @@ function buildRosters({ participants, pool, rosterPicks, settings }) {
       totalScore,
     };
   });
+}
+
+function buildResultsPayload(state) {
+  const rosterByParticipantId = new Map(state.rosters.map((roster) => [roster.participantId, roster]));
+  const standings = state.standings.map((standing) => {
+    const roster = rosterByParticipantId.get(standing.participantId);
+
+    return {
+      bestPick: minimalRosterPick(standing.bestPick),
+      mostExpensivePick: minimalRosterPick(standing.mostExpensivePick),
+      name: standing.participantName,
+      participantId: standing.participantId,
+      rank: standing.rank,
+      remainingBudget: standing.remainingBudget,
+      rosterCount: roster?.count ?? standing.roster.length,
+      projectedRecord: projectedRecordForScore(standing.totalScore),
+      totalScore: standing.totalScore,
+      totalSpent: standing.spent,
+    };
+  });
+  const rankByParticipantId = new Map(standings.map((standing) => [standing.participantId, standing.rank]));
+  const rosters = state.rosters.map((roster) => ({
+    name: roster.participantName,
+    participantId: roster.participantId,
+    picks: roster.picks.map(minimalRosterPick).filter(Boolean),
+    rank: rankByParticipantId.get(roster.participantId) ?? null,
+    remainingBudget: roster.remainingBudget,
+    rosterCount: roster.count,
+    rosterSize: roster.rosterSize,
+    projectedRecord: projectedRecordForScore(roster.totalScore),
+    totalScore: roster.totalScore,
+    totalSpent: roster.spent,
+  }));
+
+  return {
+    game: state.game,
+    lobby: state.lobby,
+    participants: state.participants,
+    rosters,
+    standings,
+  };
 }
 
 function buildStandings(rosters) {
@@ -1262,10 +1453,13 @@ async function buildFullGameState(tx, lobbyId, { participantId = null } = {}) {
 
   const settings = normalizeGameSettings(lobby.game.settings);
   const pool = parsePool(lobby.game);
-  const [currentRound, rosterPicks] = await Promise.all([
+  const [currentRound, rosterPicks, rounds] = await Promise.all([
     getCurrentRound(tx, lobby.game),
     tx.multiplayerRosterPick.findMany({
       orderBy: { createdAt: "asc" },
+      where: { gameId: lobby.game.id },
+    }),
+    tx.multiplayerRound.findMany({
       where: { gameId: lobby.game.id },
     }),
   ]);
@@ -1293,6 +1487,7 @@ async function buildFullGameState(tx, lobbyId, { participantId = null } = {}) {
     participants,
     pool,
     rosterPicks,
+    rounds,
     settings,
   });
   const budgets = Object.fromEntries(rosters.map((roster) => [roster.participantId, roster.remainingBudget]));
@@ -1327,12 +1522,36 @@ async function getMultiplayerGameState(codeOrId, options = {}) {
   return buildFullGameState(prisma, lobby.id, options);
 }
 
+async function getMultiplayerResults(codeOrId) {
+  const prisma = getPrismaForMultiplayerGame();
+  const lobby = await findLobbyByCodeOrId(prisma, codeOrId, lobbyGameInclude());
+
+  if (!lobby || lobby.status === LOBBY_STATUSES.ABANDONED) {
+    throw httpError(404, "Lobby not found.");
+  }
+
+  if (!lobby.game) {
+    throw httpError(409, "Game is still in progress.");
+  }
+
+  await syncMultiplayerGameState(lobby.game.id);
+
+  const state = await buildFullGameState(prisma, lobby.id);
+
+  if (state.game?.status !== GAME_STATUSES.COMPLETED) {
+    throw httpError(409, "Game is still in progress.");
+  }
+
+  return buildResultsPayload(state);
+}
+
 module.exports = {
   GAME_STATUSES,
   ROUND_STATUSES,
   advanceMultiplayerRound,
   generateMultiplayerDraftPool,
   getMultiplayerGameState,
+  getMultiplayerResults,
   normalizeGameSettings,
   resolveMultiplayerRound,
   startMultiplayerGame,
