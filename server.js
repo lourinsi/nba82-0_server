@@ -1,6 +1,8 @@
 const express = require("express");
 const cors = require("cors");
 const path = require("path");
+const { multiplayerRateLimit } = require("./multiplayerRateLimit");
+const { observeDuration, observeMultiplayerEvent } = require("./multiplayerObservability");
 const { ACCOLADE_WEIGHTS, LEGACY_ENGINE_FACTORS } = require("./legacyPoints");
 const {
   resolveTsWeights,
@@ -23,6 +25,7 @@ require("dotenv").config({ quiet: true });
 const { playerCacheStatus, readJson, readPlayers } = require("./playerRepository");
 
 const app = express();
+app.set("trust proxy", process.env.NODE_ENV === "production" ? 1 : false);
 const PORT = Number(process.env.PORT || 4000);
 const LEAGUE_AVERAGES_PATH = path.join(__dirname, "data", "historical_league_averages.json");
 const PLAYER_RESPONSE_CACHE_CONTROL = "public, max-age=600, stale-while-revalidate=86400";
@@ -172,7 +175,7 @@ app.get("/api/stats-engine-config", async (_req, res, next) => {
   }
 });
 
-app.post("/api/mystery-draft/multiplayer/lobbies", async (req, res, next) => {
+app.post("/api/mystery-draft/multiplayer/lobbies", multiplayerRateLimit("createLobby"), async (req, res, next) => {
   try {
     res.set("Cache-Control", "no-store");
     res.status(201).json(await createMultiplayerLobby(req.body || {}));
@@ -181,7 +184,7 @@ app.post("/api/mystery-draft/multiplayer/lobbies", async (req, res, next) => {
   }
 });
 
-app.post("/api/mystery-draft/multiplayer/lobbies/join", async (req, res, next) => {
+app.post("/api/mystery-draft/multiplayer/lobbies/join", multiplayerRateLimit("joinLobby"), async (req, res, next) => {
   try {
     res.set("Cache-Control", "no-store");
     res.json(await joinMultiplayerLobby(req.body || {}));
@@ -190,16 +193,26 @@ app.post("/api/mystery-draft/multiplayer/lobbies/join", async (req, res, next) =
   }
 });
 
-app.get("/api/mystery-draft/multiplayer/lobbies/:codeOrId", async (req, res, next) => {
+app.get("/api/mystery-draft/multiplayer/lobbies/:codeOrId", multiplayerRateLimit("waitingState"), async (req, res, next) => {
   try {
     res.set("Cache-Control", "no-store");
-    res.json(await getMultiplayerLobby(req.params.codeOrId));
+    const lobby = await getMultiplayerLobby(req.params.codeOrId);
+    const knownStateVersion = Number(req.get("X-Known-State-Version"));
+
+    if (Number.isSafeInteger(knownStateVersion) && knownStateVersion === lobby.lobby.stateVersion) {
+      res.set("X-State-Version", String(lobby.lobby.stateVersion));
+      res.status(204).end();
+      return;
+    }
+
+    res.set("X-State-Version", String(lobby.lobby.stateVersion));
+    res.json(lobby);
   } catch (error) {
     next(error);
   }
 });
 
-app.post("/api/mystery-draft/multiplayer/lobbies/:lobbyId/leave", async (req, res, next) => {
+app.post("/api/mystery-draft/multiplayer/lobbies/:lobbyId/leave", multiplayerRateLimit("leaveLobby"), async (req, res, next) => {
   try {
     res.set("Cache-Control", "no-store");
     res.json(await leaveMultiplayerLobby({
@@ -212,7 +225,7 @@ app.post("/api/mystery-draft/multiplayer/lobbies/:lobbyId/leave", async (req, re
   }
 });
 
-app.post("/api/mystery-draft/multiplayer/lobbies/:lobbyId/start", async (req, res, next) => {
+app.post("/api/mystery-draft/multiplayer/lobbies/:lobbyId/start", multiplayerRateLimit("startGame"), async (req, res, next) => {
   try {
     res.set("Cache-Control", "no-store");
     res.json(await startMultiplayerGame({
@@ -225,19 +238,31 @@ app.post("/api/mystery-draft/multiplayer/lobbies/:lobbyId/start", async (req, re
   }
 });
 
-app.get("/api/mystery-draft/multiplayer/games/:codeOrId/state", async (req, res, next) => {
+app.get("/api/mystery-draft/multiplayer/games/:codeOrId/state", multiplayerRateLimit("gameState"), async (req, res, next) => {
+  const startedAt = Date.now();
   try {
     res.set("Cache-Control", "no-store");
-    res.json(await getMultiplayerGameState(req.params.codeOrId, {
+    const state = await getMultiplayerGameState(req.params.codeOrId, {
+      knownStateVersion: req.get("X-Known-State-Version"),
       participantId: req.query?.participantId,
       participantToken: req.get("X-Multiplayer-Participant-Token"),
-    }));
+    });
+
+    observeDuration("game_state_response", Date.now() - startedAt);
+    res.set("X-State-Version", String(state.stateVersion));
+
+    if (state.notModified) {
+      res.status(204).end();
+      return;
+    }
+
+    res.json(state);
   } catch (error) {
     next(error);
   }
 });
 
-app.get("/api/mystery-draft/multiplayer/games/:codeOrId/results", async (req, res, next) => {
+app.get("/api/mystery-draft/multiplayer/games/:codeOrId/results", multiplayerRateLimit("results"), async (req, res, next) => {
   try {
     res.set("Cache-Control", "no-store");
     res.json(await getMultiplayerResults(req.params.codeOrId));
@@ -246,7 +271,7 @@ app.get("/api/mystery-draft/multiplayer/games/:codeOrId/results", async (req, re
   }
 });
 
-app.post("/api/mystery-draft/multiplayer/games/:codeOrId/bids", async (req, res, next) => {
+app.post("/api/mystery-draft/multiplayer/games/:codeOrId/bids", multiplayerRateLimit("submitBid"), async (req, res, next) => {
   try {
     res.set("Cache-Control", "no-store");
     res.json(await submitMultiplayerBid({
@@ -272,6 +297,14 @@ app.use((error, req, res, _next) => {
 
   if (statusCode !== 403) {
     setCorsHeaderForAllowedOrigin(req, res);
+  }
+
+  if (req.path.startsWith("/api/mystery-draft/multiplayer/")) {
+    observeMultiplayerEvent("request_failed", {
+      method: req.method,
+      path: req.route?.path || "multiplayer",
+      statusCode,
+    });
   }
 
   console.error(error);

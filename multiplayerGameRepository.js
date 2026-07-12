@@ -1,11 +1,12 @@
 "use strict";
 
-const { timingSafeEqual } = require("crypto");
 const path = require("path");
 const { getPrismaClient } = require("./db");
 const { readJson, readPlayers } = require("./playerRepository");
 const { seasonEndYear, seasonEra } = require("./seasonEras");
 const { LOBBY_STATUSES, normalizeLobbyCode } = require("./multiplayerLobbyRepository");
+const { addMetric, observeDuration, observeMultiplayerEvent, safeIdentifier } = require("./multiplayerObservability");
+const { authenticateParticipantToken } = require("./multiplayerParticipantToken");
 const {
   STAT_MODE_LABELS,
   calculatePlayerSeasonScore,
@@ -32,6 +33,12 @@ const SERIALIZABLE_TRANSACTION_OPTIONS = Object.freeze({
   timeout: 10000,
 });
 const SERIALIZABLE_TRANSACTION_ATTEMPTS = 4;
+const MULTIPLAYER_ROSTER_SIZE = 5;
+const MULTIPLAYER_FAST_FORWARD_CONFIG = Object.freeze({
+  assignmentPrice: 1,
+  enabled: process.env.MULTIPLAYER_FAST_FORWARD_ENABLED !== "false",
+  revealDurationMs: Math.max(250, Number(process.env.MULTIPLAYER_FAST_FORWARD_REVEAL_MS || 1500)),
+});
 
 let leagueAveragesPromise = null;
 
@@ -69,6 +76,8 @@ async function withSerializableTransaction(prisma, operation) {
         throw error;
       }
 
+      observeMultiplayerEvent("transaction_retry", { attempt: attempt + 2 });
+
       await new Promise((resolve) => setTimeout(resolve, 10 * (attempt + 1)));
     }
   }
@@ -77,11 +86,7 @@ async function withSerializableTransaction(prisma, operation) {
 }
 
 function multiplayerDiagnostic(event, details = {}) {
-  if (process.env.NODE_ENV === "production" || process.env.MULTIPLAYER_DIAGNOSTICS !== "true") {
-    return;
-  }
-
-  console.log(`[multiplayer] ${event}`, details);
+  observeMultiplayerEvent(event.replaceAll("-", "_"), details, { diagnosticOnly: true });
 }
 
 function numericValue(value, fallback = null) {
@@ -143,7 +148,7 @@ function normalizeGameSettings(settings) {
     revealAllBidsAfterRound: bool(source.revealAllBidsAfterRound ?? multiplayer.revealAllBidsAfterRound),
     revealTruePrice: bool(source.revealTruePrice),
     revealTrueSeason: bool(source.revealTrueSeason),
-    rosterSize: positiveInteger(source.rosterSize, 5, { min: 1, max: 15 }),
+    rosterSize: MULTIPLAYER_ROSTER_SIZE,
     salaryCap: positiveInteger(source.salaryCap, 1000, { min: 1, max: 100000 }),
     scoreToPriceMultiplier: numericValue(source.scoreToPriceMultiplier, 1) || 1,
     seasonPool: normalizeSeasonPool(source.seasonPool),
@@ -604,6 +609,7 @@ const lobbyParticipantInclude = {
       isHost: true,
       joinedAt: true,
       name: true,
+      participantTokenHash: true,
       sessionToken: true,
     },
   },
@@ -618,8 +624,12 @@ function lobbyGameInclude() {
         id: true,
         lobbyId: true,
         poolSize: true,
+        initialParticipantCount: true,
+        rosterSize: true,
         settings: true,
+        stateVersion: true,
         status: true,
+        totalRounds: true,
       },
     },
   };
@@ -635,28 +645,11 @@ function serializeParticipant(participant) {
   };
 }
 
-function participantTokensMatch(actualToken, suppliedToken) {
-  const actual = Buffer.from(String(actualToken || ""));
-  const supplied = Buffer.from(String(suppliedToken || ""));
-
-  return actual.length > 0 && actual.length === supplied.length && timingSafeEqual(actual, supplied);
+async function participantForCredentials(tx, participants, credentials = {}) {
+  return authenticateParticipantToken(tx, participants, credentials);
 }
 
-function participantForCredentials(participants, { participantId, participantToken } = {}) {
-  const id = String(participantId || "").trim();
-  const token = String(participantToken || "").trim();
-
-  if (!token) {
-    return null;
-  }
-
-  return (participants || []).find(
-    (participant) =>
-      (!id || participant.id === id) && participantTokensMatch(participant.sessionToken, token),
-  ) ?? null;
-}
-
-function viewerParticipantForCredentials(participants, credentials = {}) {
+async function viewerParticipantForCredentials(tx, participants, credentials = {}) {
   const id = String(credentials.participantId || "").trim();
   const token = String(credentials.participantToken || "").trim();
 
@@ -664,7 +657,7 @@ function viewerParticipantForCredentials(participants, credentials = {}) {
     return null;
   }
 
-  const participant = participantForCredentials(participants, credentials);
+  const participant = await participantForCredentials(tx, participants, credentials);
 
   if (!participant) {
     throw httpError(403, "Participant credentials are invalid for this lobby.");
@@ -673,8 +666,8 @@ function viewerParticipantForCredentials(participants, credentials = {}) {
   return participant;
 }
 
-function requireParticipant(participants, credentials, { requireActive = true } = {}) {
-  const participant = participantForCredentials(participants, credentials);
+async function requireParticipant(tx, participants, credentials, { requireActive = true } = {}) {
+  const participant = await participantForCredentials(tx, participants, credentials);
 
   if (!participant) {
     throw httpError(403, "Participant credentials are invalid for this lobby.");
@@ -692,6 +685,7 @@ function serializeLobby(lobby) {
     code: lobby.code,
     id: lobby.id,
     settings: lobby.settings,
+    stateVersion: lobby.stateVersion,
     status: lobby.status,
   };
 }
@@ -701,13 +695,13 @@ function serializeRound(round) {
     return null;
   }
 
-  const awardReason = round.noBid
+  const awardReason = round.awardReason || (round.noBid
     ? round.winnerParticipantId
       ? "richest_no_bid"
       : "skipped"
     : round.winnerParticipantId
       ? "highest_bid"
-      : null;
+      : null);
 
   return {
     awardReason,
@@ -744,8 +738,11 @@ function serializeGame(game) {
     currentRoundIndex: game.currentRoundIndex,
     id: game.id,
     poolSize: Number(game.poolSize || 0),
+    rosterSize: Number(game.rosterSize || normalizeGameSettings(game.settings).rosterSize),
     settings: game.settings,
+    stateVersion: Number(game.stateVersion || 1),
     status: game.status,
+    totalRounds: effectiveTotalRounds(game),
   };
 }
 
@@ -754,7 +751,9 @@ function serializeResultsGame(game) {
     currentRoundIndex: game.currentRoundIndex,
     id: game.id,
     poolSize: Number(game.poolSize || 0),
+    rosterSize: Number(game.rosterSize || MULTIPLAYER_ROSTER_SIZE),
     status: game.status,
+    totalRounds: effectiveTotalRounds(game),
   };
 }
 
@@ -807,6 +806,24 @@ function parsePool(game) {
   return Array.isArray(game?.pool) ? game.pool : [];
 }
 
+function effectiveTotalRounds(game, participantCount = 0) {
+  const storedTotalRounds = Number(game?.totalRounds || 0);
+
+  if (storedTotalRounds > 0) return storedTotalRounds;
+
+  const storedPoolSize = Number(game?.poolSize || 0);
+
+  if (storedPoolSize > 0) return storedPoolSize;
+
+  const poolLength = parsePool(game).length;
+
+  if (poolLength > 0) return poolLength;
+
+  const initialParticipantCount = Number(game?.initialParticipantCount || participantCount || 0);
+
+  return initialParticipantCount > 0 ? initialParticipantCount * MULTIPLAYER_ROSTER_SIZE : 0;
+}
+
 function poolItemForRound(game, round) {
   const pool = parsePool(game);
 
@@ -815,6 +832,10 @@ function poolItemForRound(game, round) {
 
 function addSeconds(date, seconds) {
   return new Date(date.getTime() + seconds * 1000);
+}
+
+function addMilliseconds(date, milliseconds) {
+  return new Date(date.getTime() + milliseconds);
 }
 
 function bidOrder(first, second) {
@@ -830,6 +851,10 @@ function roundAwardReason(round) {
     return null;
   }
 
+  if (round.awardReason) {
+    return round.awardReason;
+  }
+
   if (round.noBid) {
     return round.winnerParticipantId ? "richest_no_bid" : "skipped";
   }
@@ -837,18 +862,120 @@ function roundAwardReason(round) {
   return round.winnerParticipantId ? "highest_bid" : null;
 }
 
-async function createRoundForIndex(tx, game, roundIndex, now = new Date()) {
+function getIncompleteEligibleParticipants({ participants, rosterPicks, rosterSize, salaryCap }) {
+  const settings = { rosterSize, salaryCap };
+  const stats = rosterStatsForParticipants(participants, rosterPicks, settings);
+
+  return (participants || []).filter((participant) => {
+    const participantStats = stats.get(participant.id);
+
+    return participant.isActive !== false &&
+      participantStats &&
+      participantStats.count < rosterSize &&
+      participantStats.remainingBudget >= MULTIPLAYER_FAST_FORWARD_CONFIG.assignmentPrice;
+  });
+}
+
+function soleIncompleteFastForwardParticipant(participants, rosterPicks, settings) {
+  if (!MULTIPLAYER_FAST_FORWARD_CONFIG.enabled) return null;
+
+  const rosterStats = rosterStatsForParticipants(participants, rosterPicks, settings);
+  const incompleteEligible = getIncompleteEligibleParticipants({
+    participants,
+    rosterPicks,
+    rosterSize: settings.rosterSize,
+    salaryCap: settings.salaryCap,
+  });
+
+  if (incompleteEligible.length !== 1) return null;
+
+  const soleParticipant = incompleteEligible[0];
+  const everyOtherParticipantIsFull = (participants || []).every(
+    (participant) =>
+      participant.id === soleParticipant.id ||
+      (rosterStats.get(participant.id)?.count || 0) >= settings.rosterSize,
+  );
+
+  return everyOtherParticipantIsFull ? soleParticipant : null;
+}
+
+async function internalAutoAssignRound(tx, game, round, expectedParticipant, now = new Date()) {
+  if (!game || game.status === GAME_STATUSES.COMPLETED || !round || round.status !== ROUND_STATUSES.BIDDING) {
+    return round;
+  }
+
+  const existingPick = await tx.multiplayerRosterPick.findUnique({ where: { roundId: round.id } });
+
+  if (existingPick) return round;
+
+  const lobby = await tx.multiplayerLobby.findUnique({
+    include: lobbyParticipantInclude,
+    where: { id: game.lobbyId },
+  });
+  const rosterPicks = await tx.multiplayerRosterPick.findMany({ where: { gameId: game.id } });
+  const settings = normalizeGameSettings(game.settings);
+  const participant = soleIncompleteFastForwardParticipant(lobby?.participants || [], rosterPicks, settings);
+
+  if (!participant || participant.id !== expectedParticipant?.id) return round;
+
+  const player = await playerSnapshotForRound(tx, game, round);
+
+  if (!player) throw httpError(409, "Current round player data is unavailable.");
+
+  const assignmentPrice = MULTIPLAYER_FAST_FORWARD_CONFIG.assignmentPrice;
+  const rosterPick = await tx.multiplayerRosterPick.create({
+    data: {
+      awardReason: "sole_incomplete_auto_assign",
+      baseScore: Number(player.baseScore || 0),
+      finalScore: Number(player.finalScore ?? player.baseScore ?? 0),
+      gameId: game.id,
+      paidAmount: assignmentPrice,
+      participantId: participant.id,
+      playerSnapshot: player,
+      playerSeasonId: round.playerSeasonId,
+      roundId: round.id,
+    },
+  });
+  const updatedRound = await tx.multiplayerRound.update({
+    data: {
+      awardReason: "sole_incomplete_auto_assign",
+      noBid: true,
+      resolvedAt: now,
+      revealEndsAt: addMilliseconds(now, MULTIPLAYER_FAST_FORWARD_CONFIG.revealDurationMs),
+      status: ROUND_STATUSES.REVEALED,
+      winnerParticipantId: participant.id,
+      winningBid: assignmentPrice,
+    },
+    where: { id: round.id },
+  });
+
+  await tx.multiplayerGame.update({
+    data: { stateVersion: { increment: 1 } },
+    where: { id: game.id },
+  });
+  observeMultiplayerEvent("round_resolved", {
+    gameId: safeIdentifier(game.id),
+    participantId: safeIdentifier(participant.id),
+    resolutionType: rosterPick.awardReason,
+    roundIndex: round.roundIndex,
+    totalRounds: effectiveTotalRounds(game),
+  });
+
+  return updatedRound;
+}
+
+async function createRoundForIndex(tx, game, roundIndex, now = new Date(), { fastForwardParticipant = null } = {}) {
   const settings = normalizeGameSettings(game.settings);
   const pool = parsePool(game);
   const player = pool[roundIndex];
 
-  if (!player) {
+  if (!player || roundIndex >= effectiveTotalRounds(game)) {
     return null;
   }
 
-  return tx.multiplayerRound.upsert({
+  const round = await tx.multiplayerRound.upsert({
     create: {
-      bidEndsAt: addSeconds(now, settings.bidTimerSeconds),
+      bidEndsAt: fastForwardParticipant ? now : addSeconds(now, settings.bidTimerSeconds),
       bidStartedAt: now,
       gameId: game.id,
       playerSnapshot: playerSnapshotFromPoolItem(player),
@@ -864,6 +991,10 @@ async function createRoundForIndex(tx, game, roundIndex, now = new Date()) {
       },
     },
   });
+
+  return fastForwardParticipant
+    ? internalAutoAssignRound(tx, game, round, fastForwardParticipant, now)
+    : round;
 }
 
 async function startMultiplayerGame({ lobbyId, participantId, participantToken }) {
@@ -877,7 +1008,7 @@ async function startMultiplayerGame({ lobbyId, participantId, participantToken }
     throw httpError(404, "Lobby not found.");
   }
 
-  const participant = requireParticipant(lobby.participants, { participantId, participantToken });
+  const participant = await requireParticipant(prisma, lobby.participants, { participantId, participantToken });
 
   if (!participant.isHost) {
     throw httpError(403, "Only the host can start this lobby.");
@@ -891,11 +1022,20 @@ async function startMultiplayerGame({ lobbyId, participantId, participantToken }
     throw httpError(409, "This lobby cannot be started.");
   }
 
-  const settings = normalizeGameSettings(lobby.settings);
+  const initialParticipantCount = lobby.participants.filter((candidate) => candidate.isActive !== false).length;
+  const totalRounds = initialParticipantCount * MULTIPLAYER_ROSTER_SIZE;
+  const settings = {
+    ...normalizeGameSettings(lobby.settings),
+    poolSize: totalRounds,
+    rosterSize: MULTIPLAYER_ROSTER_SIZE,
+  };
   const pool = await generateMultiplayerDraftPool(settings);
 
-  if (!pool.length) {
-    throw httpError(422, "Unable to generate a multiplayer draft pool with the selected settings.");
+  if (pool.length !== totalRounds) {
+    throw httpError(
+      422,
+      `Unable to start. This setup requires ${totalRounds} players, but only ${pool.length} eligible players were found.`,
+    );
   }
 
   try {
@@ -913,27 +1053,39 @@ async function startMultiplayerGame({ lobbyId, participantId, participantToken }
         return;
       }
 
-      const freshParticipant = requireParticipant(freshLobby.participants, { participantId, participantToken });
+      const freshParticipant = await requireParticipant(tx, freshLobby.participants, { participantId, participantToken });
 
       if (!freshParticipant.isHost) {
         throw httpError(403, "Only the host can start this lobby.");
       }
 
+      const freshParticipantCount = freshLobby.participants.filter((candidate) => candidate.isActive !== false).length;
+
+      if (freshParticipantCount !== initialParticipantCount) {
+        throw httpError(409, "The lobby changed while the game was starting. Please start again.");
+      }
+
       const game = await tx.multiplayerGame.create({
         data: {
           currentRoundIndex: 0,
+          initialParticipantCount,
           lobbyId: freshLobby.id,
           pool,
           poolSize: pool.length,
+          rosterSize: MULTIPLAYER_ROSTER_SIZE,
           settings,
+          stateVersion: 1,
           status: GAME_STATUSES.ACTIVE,
+          totalRounds,
         },
       });
 
       await createRoundForIndex(tx, game, 0);
       await tx.multiplayerLobby.update({
         data: {
+          lastActivityAt: new Date(),
           settings,
+          stateVersion: { increment: 1 },
           status: LOBBY_STATUSES.STARTED,
         },
         where: { id: freshLobby.id },
@@ -946,6 +1098,12 @@ async function startMultiplayerGame({ lobbyId, participantId, participantToken }
 
     multiplayerDiagnostic("double-start-coalesced", { lobbyId: lobby.id });
   }
+
+  observeMultiplayerEvent("game_started", {
+    initialParticipantCount,
+    lobbyId: safeIdentifier(lobby.id),
+    totalRounds,
+  });
 
   return getMultiplayerGameState(lobby.code, { participantId, participantToken });
 }
@@ -1024,8 +1182,29 @@ async function internalResolveMultiplayerRound(tx, game, round, now = new Date()
     return roundWithBids;
   }
 
+  const resolutionStartedAt = Date.now();
   const revealEndsAt = addSeconds(now, settings.revealDurationSeconds);
-  const positiveWinningBid = [...roundWithBids.bids].filter((bid) => bid.amount > 0).sort(bidOrder)[0] ?? null;
+  const lobby = await tx.multiplayerLobby.findUnique({
+    include: lobbyParticipantInclude,
+    where: { id: game.lobbyId },
+  });
+  const rosterPicks = await tx.multiplayerRosterPick.findMany({ where: { gameId: game.id } });
+  const rosterStats = rosterStatsForParticipants(lobby?.participants || [], rosterPicks, settings);
+  const eligibleParticipantIds = new Set(
+    (lobby?.participants || [])
+      .filter((participant) => {
+        const stats = rosterStats.get(participant.id);
+        return participant.isActive !== false && stats && stats.count < settings.rosterSize && stats.remainingBudget >= 1;
+      })
+      .map((participant) => participant.id),
+  );
+  const positiveWinningBid = [...roundWithBids.bids]
+    .filter((bid) =>
+      bid.amount > 0 &&
+      eligibleParticipantIds.has(bid.participantId) &&
+      bid.amount <= (rosterStats.get(bid.participantId)?.remainingBudget || 0),
+    )
+    .sort(bidOrder)[0] ?? null;
   const player = await playerSnapshotForRound(tx, game, roundWithBids);
 
   if (!player) {
@@ -1036,8 +1215,9 @@ async function internalResolveMultiplayerRound(tx, game, round, now = new Date()
   });
 
   if (existingRosterPick) {
-    return tx.multiplayerRound.update({
+    const repairedRound = await tx.multiplayerRound.update({
       data: {
+        awardReason: existingRosterPick.awardReason || (!positiveWinningBid ? "richest_no_bid" : "highest_bid"),
         noBid: !positiveWinningBid,
         resolvedAt: now,
         revealEndsAt,
@@ -1047,17 +1227,12 @@ async function internalResolveMultiplayerRound(tx, game, round, now = new Date()
       },
       where: { id: roundWithBids.id },
     });
+
+    await tx.multiplayerGame.update({ data: { stateVersion: { increment: 1 } }, where: { id: game.id } });
+    return repairedRound;
   }
 
   if (!positiveWinningBid) {
-    const lobby = await tx.multiplayerLobby.findUnique({
-      include: lobbyParticipantInclude,
-      where: { id: game.lobbyId },
-    });
-    const rosterPicks = await tx.multiplayerRosterPick.findMany({
-      where: { gameId: game.id },
-    });
-    const rosterStats = rosterStatsForParticipants(lobby?.participants || [], rosterPicks, settings);
     const eligibleParticipants = (lobby?.participants || []).filter((participant) => {
       const stats = rosterStats.get(participant.id);
 
@@ -1072,8 +1247,9 @@ async function internalResolveMultiplayerRound(tx, game, round, now = new Date()
     const winnerParticipant = richestParticipants.length ? randomItem(richestParticipants) : null;
 
     if (!winnerParticipant) {
-      return tx.multiplayerRound.update({
+      const skippedRound = await tx.multiplayerRound.update({
         data: {
+          awardReason: "skipped",
           noBid: true,
           resolvedAt: now,
           revealEndsAt,
@@ -1081,10 +1257,13 @@ async function internalResolveMultiplayerRound(tx, game, round, now = new Date()
         },
         where: { id: roundWithBids.id },
       });
+      await tx.multiplayerGame.update({ data: { stateVersion: { increment: 1 } }, where: { id: game.id } });
+      return skippedRound;
     }
 
     const rosterPick = await tx.multiplayerRosterPick.upsert({
       create: {
+        awardReason: "richest_no_bid",
         baseScore: Number(player?.baseScore || 0),
         finalScore: Number(player?.finalScore ?? player?.baseScore ?? 0),
         gameId: game.id,
@@ -1098,8 +1277,9 @@ async function internalResolveMultiplayerRound(tx, game, round, now = new Date()
       where: { roundId: roundWithBids.id },
     });
 
-    return tx.multiplayerRound.update({
+    const resolvedRound = await tx.multiplayerRound.update({
       data: {
+        awardReason: "richest_no_bid",
         noBid: true,
         resolvedAt: now,
         revealEndsAt,
@@ -1109,10 +1289,21 @@ async function internalResolveMultiplayerRound(tx, game, round, now = new Date()
       },
       where: { id: roundWithBids.id },
     });
+    await tx.multiplayerGame.update({ data: { stateVersion: { increment: 1 } }, where: { id: game.id } });
+    observeDuration("round_resolution", Date.now() - resolutionStartedAt);
+    observeMultiplayerEvent("round_resolved", {
+      bidCount: roundWithBids.bids.length,
+      gameId: safeIdentifier(game.id),
+      resolutionType: "richest_no_bid",
+      roundIndex: roundWithBids.roundIndex,
+      totalRounds: effectiveTotalRounds(game),
+    });
+    return resolvedRound;
   }
 
   const rosterPick = await tx.multiplayerRosterPick.upsert({
     create: {
+      awardReason: "highest_bid",
       baseScore: Number(player?.baseScore || 0),
       finalScore: Number(player?.finalScore ?? player?.baseScore ?? 0),
       gameId: game.id,
@@ -1126,8 +1317,9 @@ async function internalResolveMultiplayerRound(tx, game, round, now = new Date()
     where: { roundId: roundWithBids.id },
   });
 
-  return tx.multiplayerRound.update({
+  const resolvedRound = await tx.multiplayerRound.update({
     data: {
+      awardReason: "highest_bid",
       noBid: false,
       resolvedAt: now,
       revealEndsAt,
@@ -1137,6 +1329,16 @@ async function internalResolveMultiplayerRound(tx, game, round, now = new Date()
     },
     where: { id: roundWithBids.id },
   });
+  await tx.multiplayerGame.update({ data: { stateVersion: { increment: 1 } }, where: { id: game.id } });
+  observeDuration("round_resolution", Date.now() - resolutionStartedAt);
+  observeMultiplayerEvent("round_resolved", {
+    bidCount: roundWithBids.bids.length,
+    gameId: safeIdentifier(game.id),
+    resolutionType: "highest_bid",
+    roundIndex: roundWithBids.roundIndex,
+    totalRounds: effectiveTotalRounds(game),
+  });
+  return resolvedRound;
 }
 
 async function resolveMultiplayerRound(gameId, roundId) {
@@ -1148,9 +1350,13 @@ async function resolveMultiplayerRound(gameId, roundId) {
         currentRoundIndex: true,
         id: true,
         lobbyId: true,
+        initialParticipantCount: true,
         poolSize: true,
+        rosterSize: true,
         settings: true,
+        stateVersion: true,
         status: true,
+        totalRounds: true,
       },
       where: { id: String(gameId || "") },
     });
@@ -1199,13 +1405,13 @@ function rosterStatsForParticipants(participants, rosterPicks, settings) {
   return stats;
 }
 
-function shouldCompleteGame({ participants, poolSize, rosterPicks, settings, nextRoundIndex }) {
+function shouldCompleteGame({ participants, rosterPicks, settings, nextRoundIndex, totalRounds }) {
   const rosterStats = rosterStatsForParticipants(participants, rosterPicks, settings);
   const activeParticipants = participants.filter((participant) => participant.isActive !== false);
   const allRostersFull = activeParticipants.length > 0 && activeParticipants.every(
     (participant) => (rosterStats.get(participant.id)?.count || 0) >= settings.rosterSize,
   );
-  const poolExhausted = nextRoundIndex >= poolSize;
+  const poolExhausted = nextRoundIndex >= totalRounds;
   const eligibleParticipants = activeParticipants.filter((participant) => {
     const stats = rosterStats.get(participant.id);
 
@@ -1225,7 +1431,13 @@ async function gameWithPoolForRoundCreation(tx, game) {
   }
 
   const storedPool = await tx.multiplayerGame.findUnique({
-    select: { pool: true, poolSize: true },
+    select: {
+      initialParticipantCount: true,
+      pool: true,
+      poolSize: true,
+      rosterSize: true,
+      totalRounds: true,
+    },
     where: { id: game.id },
   });
 
@@ -1233,6 +1445,7 @@ async function gameWithPoolForRoundCreation(tx, game) {
     ...game,
     pool: storedPool?.pool,
     poolSize: storedPool?.poolSize ?? game.poolSize,
+    totalRounds: storedPool?.totalRounds ?? game.totalRounds,
   };
 }
 
@@ -1264,32 +1477,58 @@ async function internalAdvanceMultiplayerRound(tx, game, round, now = new Date()
     shouldCompleteGame({
       nextRoundIndex,
       participants: lobby?.participants || [],
-      poolSize: game.poolSize,
       rosterPicks,
       settings,
+      totalRounds: effectiveTotalRounds(game, lobby?.participants?.length || 0),
     })
   ) {
     const completedGame = await tx.multiplayerGame.update({
-      data: { status: GAME_STATUSES.COMPLETED },
+      data: {
+        stateVersion: { increment: 1 },
+        status: GAME_STATUSES.COMPLETED,
+      },
       where: { id: game.id },
     });
 
     await tx.multiplayerLobby.update({
-      data: { status: LOBBY_STATUSES.COMPLETED },
+      data: {
+        lastActivityAt: now,
+        stateVersion: { increment: 1 },
+        status: LOBBY_STATUSES.COMPLETED,
+      },
       where: { id: game.lobbyId },
     });
 
+    observeMultiplayerEvent("game_completed", {
+      gameId: safeIdentifier(game.id),
+      totalRounds: effectiveTotalRounds(game),
+    });
     return { advanced: true, game: completedGame };
   }
 
   const gameWithPool = await gameWithPoolForRoundCreation(tx, game);
   const pool = parsePool(gameWithPool);
+  const fastForwardParticipant = soleIncompleteFastForwardParticipant(
+    lobby?.participants || [],
+    rosterPicks,
+    settings,
+  );
   const updatedGame = await tx.multiplayerGame.update({
-    data: { currentRoundIndex: nextRoundIndex },
+    data: {
+      currentRoundIndex: nextRoundIndex,
+      stateVersion: { increment: 1 },
+    },
     where: { id: game.id },
   });
 
-  await createRoundForIndex(tx, { ...updatedGame, pool }, nextRoundIndex, now);
+  await createRoundForIndex(tx, { ...updatedGame, pool }, nextRoundIndex, now, { fastForwardParticipant });
+
+  observeMultiplayerEvent("round_advanced", {
+    fastForward: Boolean(fastForwardParticipant),
+    gameId: safeIdentifier(game.id),
+    roundIndex: nextRoundIndex,
+    totalRounds: effectiveTotalRounds(game),
+  });
 
   return { advanced: true, game: updatedGame };
 }
@@ -1303,9 +1542,13 @@ async function advanceMultiplayerRound(gameId) {
         currentRoundIndex: true,
         id: true,
         lobbyId: true,
+        initialParticipantCount: true,
         poolSize: true,
+        rosterSize: true,
         settings: true,
+        stateVersion: true,
         status: true,
+        totalRounds: true,
       },
       where: { id: String(gameId || "") },
     });
@@ -1326,9 +1569,13 @@ async function syncMultiplayerGameState(gameId) {
     currentRoundIndex: true,
     id: true,
     lobbyId: true,
+    initialParticipantCount: true,
     poolSize: true,
+    rosterSize: true,
     settings: true,
+    stateVersion: true,
     status: true,
+    totalRounds: true,
   };
 
   for (let attempt = 0; attempt < 4; attempt += 1) {
@@ -1360,20 +1607,38 @@ async function syncMultiplayerGameState(gameId) {
       const now = new Date();
 
       if (!round) {
-        if (game.currentRoundIndex >= game.poolSize) {
+        if (game.currentRoundIndex >= effectiveTotalRounds(game)) {
           await tx.multiplayerGame.update({
-            data: { status: GAME_STATUSES.COMPLETED },
+            data: { stateVersion: { increment: 1 }, status: GAME_STATUSES.COMPLETED },
             where: { id: game.id },
           });
           await tx.multiplayerLobby.update({
-            data: { status: LOBBY_STATUSES.COMPLETED },
+            data: {
+              lastActivityAt: now,
+              stateVersion: { increment: 1 },
+              status: LOBBY_STATUSES.COMPLETED,
+            },
             where: { id: game.lobbyId },
           });
           return true;
         }
 
         const gameWithPool = await gameWithPoolForRoundCreation(tx, game);
-        await createRoundForIndex(tx, gameWithPool, game.currentRoundIndex, now);
+        const lobby = await tx.multiplayerLobby.findUnique({
+          include: lobbyParticipantInclude,
+          where: { id: game.lobbyId },
+        });
+        const rosterPicks = await tx.multiplayerRosterPick.findMany({ where: { gameId: game.id } });
+        const fastForwardParticipant = soleIncompleteFastForwardParticipant(
+          lobby?.participants || [],
+          rosterPicks,
+          normalizeGameSettings(game.settings),
+        );
+        await tx.multiplayerGame.update({
+          data: { stateVersion: { increment: 1 } },
+          where: { id: game.id },
+        });
+        await createRoundForIndex(tx, gameWithPool, game.currentRoundIndex, now, { fastForwardParticipant });
         return true;
       }
 
@@ -1423,7 +1688,7 @@ async function submitMultiplayerBid({ amount, codeOrId, participantId, participa
         throw httpError(409, "This multiplayer game is not accepting bids.");
       }
 
-      const participant = requireParticipant(lobby.participants, {
+      const participant = await requireParticipant(tx, lobby.participants, {
         participantId: participantIdValue,
         participantToken: participantTokenValue,
       });
@@ -1495,6 +1760,21 @@ async function submitMultiplayerBid({ amount, codeOrId, participantId, participa
           },
         });
       }
+
+      await tx.multiplayerGame.update({
+        data: { stateVersion: { increment: 1 } },
+        where: { id: lobby.game.id },
+      });
+      await tx.multiplayerLobby.update({
+        data: { lastActivityAt: now },
+        where: { id: lobby.id },
+      });
+      observeMultiplayerEvent("bid_submitted", {
+        gameId: safeIdentifier(lobby.game.id),
+        isPass,
+        participantId: safeIdentifier(participant.id),
+        roundIndex: round.roundIndex,
+      });
 
       if (!settings.allowBidUpdates) {
         const rosterStats = rosterStatsForParticipants(lobby.participants, rosterPicks, settings);
@@ -1748,22 +2028,27 @@ async function buildFullGameState(tx, lobbyId, { participantId = null, participa
           isHost: true,
           joinedAt: true,
           name: true,
+          participantTokenHash: true,
           sessionToken: true,
         },
       },
       settings: true,
+      stateVersion: true,
       status: true,
       game: {
         select: {
           currentRoundIndex: true,
           id: true,
+          initialParticipantCount: true,
           poolSize: true,
+          rosterSize: true,
           rosterPicks: {
             orderBy: [{ createdAt: "asc" }, { id: "asc" }],
             select: {
               createdAt: true,
               finalScore: true,
               id: true,
+              awardReason: true,
               paidAmount: true,
               participantId: true,
               playerSeasonId: true,
@@ -1781,6 +2066,7 @@ async function buildFullGameState(tx, lobbyId, { participantId = null, participa
                 select: { amount: true, id: true, participantId: true },
               },
               id: true,
+              awardReason: true,
               noBid: true,
               playerSeasonId: true,
               playerSnapshot: true,
@@ -1792,7 +2078,9 @@ async function buildFullGameState(tx, lobbyId, { participantId = null, participa
             },
           },
           settings: true,
+          stateVersion: true,
           status: true,
+          totalRounds: true,
         },
       },
     },
@@ -1803,7 +2091,7 @@ async function buildFullGameState(tx, lobbyId, { participantId = null, participa
     throw httpError(404, "Lobby not found.");
   }
 
-  const viewer = viewerParticipantForCredentials(lobby.participants, {
+  const viewer = await viewerParticipantForCredentials(tx, lobby.participants, {
     participantId,
     participantToken,
   });
@@ -1815,11 +2103,13 @@ async function buildFullGameState(tx, lobbyId, { participantId = null, participa
       budgets: {},
       currentPlayer: null,
       currentRound: null,
+      fastForward: { active: false },
       game: null,
       lobby: serializeLobby(lobby),
       participants,
       rosters: [],
       serverTime: new Date(),
+      stateVersion: Number(lobby.stateVersion || 1),
     };
   }
 
@@ -1850,17 +2140,29 @@ async function buildFullGameState(tx, lobbyId, { participantId = null, participa
   });
   const publicRosters = rosters.map(activeRoster);
   const budgets = Object.fromEntries(publicRosters.map((roster) => [roster.participantId, roster.remainingBudget]));
+  const fastForwardParticipant = currentRound?.awardReason === "sole_incomplete_auto_assign"
+    ? participants.find((participant) => participant.id === currentRound.winnerParticipantId) || null
+    : null;
 
   return {
     bids,
     budgets,
     currentPlayer: serializeCurrentPlayer(currentSnapshot, settings),
     currentRound: serializeRound(currentRound),
+    fastForward: fastForwardParticipant
+      ? {
+          active: true,
+          assignmentPrice: MULTIPLAYER_FAST_FORWARD_CONFIG.assignmentPrice,
+          participantId: fastForwardParticipant.id,
+          participantName: fastForwardParticipant.name,
+        }
+      : { active: false },
     game: serializeGame(lobby.game),
     lobby: serializeLobby(lobby),
     participants,
     rosters: publicRosters,
     serverTime: new Date(),
+    stateVersion: Number(lobby.game.stateVersion || 1),
   };
 }
 
@@ -1872,15 +2174,33 @@ async function getMultiplayerGameState(codeOrId, options = {}) {
     throw httpError(404, "Lobby not found.");
   }
 
-  viewerParticipantForCredentials(lobby.participants, options);
+  await viewerParticipantForCredentials(prisma, lobby.participants, options);
 
   if (lobby.game) {
     await syncMultiplayerGameState(lobby.game.id);
   }
 
+  const versionCursor = await prisma.multiplayerLobby.findUnique({
+    select: {
+      stateVersion: true,
+      game: { select: { stateVersion: true } },
+    },
+    where: { id: lobby.id },
+  });
+  const stateVersion = Number(versionCursor?.game?.stateVersion || versionCursor?.stateVersion || 1);
+  const knownStateVersion = Number(options.knownStateVersion);
+
+  if (Number.isSafeInteger(knownStateVersion) && knownStateVersion === stateVersion) {
+    observeMultiplayerEvent("poll_204", { gameId: safeIdentifier(lobby.game?.id) });
+    return { notModified: true, stateVersion };
+  }
+
   const state = await buildFullGameState(prisma, lobby.id, options);
+  const responseBytes = Buffer.byteLength(JSON.stringify(state));
+  addMetric("poll_full_state.bytes", responseBytes);
+  observeMultiplayerEvent("poll_full_state", { gameId: safeIdentifier(state.game?.id) });
   multiplayerDiagnostic("state-response", {
-    bytes: Buffer.byteLength(JSON.stringify(state)),
+    bytes: responseBytes,
     gameId: state.game?.id ?? null,
     roundStatus: state.currentRound?.status ?? null,
   });
@@ -1915,11 +2235,14 @@ async function getMultiplayerResults(codeOrId) {
         select: {
           currentRoundIndex: true,
           id: true,
+          initialParticipantCount: true,
           poolSize: true,
+          rosterSize: true,
           rosterPicks: {
             orderBy: [{ createdAt: "asc" }, { id: "asc" }],
             select: {
               createdAt: true,
+              awardReason: true,
               finalScore: true,
               id: true,
               paidAmount: true,
@@ -1934,6 +2257,7 @@ async function getMultiplayerResults(codeOrId) {
           },
           settings: true,
           status: true,
+          totalRounds: true,
         },
       },
     },

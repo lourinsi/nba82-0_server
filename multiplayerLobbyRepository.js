@@ -1,10 +1,15 @@
-const { randomBytes, timingSafeEqual } = require("crypto");
 const { getPrismaClient } = require("./db");
+const { observeMultiplayerEvent, safeIdentifier } = require("./multiplayerObservability");
+const {
+  authenticateParticipantToken,
+  issueParticipantToken,
+} = require("./multiplayerParticipantToken");
 
 const LOBBY_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const LOBBY_CODE_LENGTH = 6;
 const MAX_CODE_ATTEMPTS = 30;
 const MAX_TRANSACTION_ATTEMPTS = 5;
+const MULTIPLAYER_ROSTER_SIZE = 5;
 const LOBBY_STATUSES = Object.freeze({
   ABANDONED: "abandoned",
   COMPLETED: "completed",
@@ -35,27 +40,10 @@ function normalizeClientId(value) {
   return trimmed ? trimmed.slice(0, 120) : null;
 }
 
-function normalizeParticipantToken(value) {
-  const trimmed = String(value || "").trim();
-
-  return trimmed ? trimmed.slice(0, 256) : null;
-}
-
 function requireParticipantIdentity(clientId, userId) {
   if (!clientId && !userId) {
     throw httpError(400, "A client or user identity is required.");
   }
-}
-
-function generateParticipantToken() {
-  return randomBytes(32).toString("base64url");
-}
-
-function participantTokensMatch(actualToken, suppliedToken) {
-  const actual = Buffer.from(String(actualToken || ""));
-  const supplied = Buffer.from(String(suppliedToken || ""));
-
-  return actual.length > 0 && actual.length === supplied.length && timingSafeEqual(actual, supplied);
 }
 
 function generateLobbyCode(length = LOBBY_CODE_LENGTH) {
@@ -102,6 +90,8 @@ async function runSerializableTransaction(prisma, operation) {
       if (!isRetryableTransactionError(error) || attempt === MAX_TRANSACTION_ATTEMPTS - 1) {
         throw error;
       }
+
+      observeMultiplayerEvent("transaction_retry", { attempt: attempt + 2, scope: "lobby" });
     }
   }
 
@@ -133,11 +123,12 @@ function normalizeMultiplayerSettings(settings) {
     highestBidWins: true,
     minimumBid,
     noMarketRange: true,
-    poolSize: Number.isFinite(Number(source.poolSize)) ? Number(source.poolSize) : 30,
+    poolSize: 0,
     revealAllBidsAfterRound,
     revealDurationSeconds,
     revealTruePrice: Boolean(source.revealTruePrice),
     revealTrueSeason: Boolean(source.revealTrueSeason),
+    rosterSize: MULTIPLAYER_ROSTER_SIZE,
     multiplayer: {
       ...multiplayer,
       bidTimerSeconds,
@@ -150,6 +141,9 @@ function normalizeMultiplayerSettings(settings) {
 }
 
 const lobbyWithParticipants = {
+  game: {
+    select: { id: true, status: true },
+  },
   participants: {
     orderBy: [
       { joinedAt: "asc" },
@@ -177,6 +171,7 @@ function serializeLobby(lobby) {
       createdAt: lobby.createdAt,
       id: lobby.id,
       settings: lobby.settings,
+      stateVersion: lobby.stateVersion,
       status: lobby.status,
       updatedAt: lobby.updatedAt,
     },
@@ -184,15 +179,15 @@ function serializeLobby(lobby) {
   };
 }
 
-function responseForParticipant(lobby, participant) {
-  if (!participant?.sessionToken) {
+function responseForParticipant(lobby, participant, participantToken) {
+  if (!participant || !participantToken) {
     throw httpError(500, "Unable to establish a participant session.");
   }
 
   return {
     ...serializeLobby(lobby),
     participant: serializeParticipant(participant),
-    participantToken: participant.sessionToken,
+    participantToken,
   };
 }
 
@@ -238,17 +233,13 @@ function existingParticipantForIdentity(participants, { clientId, userId }) {
   return matches[0] || null;
 }
 
-function participantForCredential(lobby, { participantId, participantToken }) {
-  const suppliedToken = normalizeParticipantToken(participantToken);
-  const participant = (lobby.participants || []).find((candidate) => {
-    if (participantId && candidate.id !== String(participantId)) {
-      return false;
-    }
-
-    return participantTokensMatch(candidate.sessionToken, suppliedToken);
+async function participantForCredential(tx, lobby, { participantId, participantToken }) {
+  const participant = await authenticateParticipantToken(tx, lobby.participants, {
+    participantId,
+    participantToken,
   });
 
-  if (!participant || !suppliedToken) {
+  if (!participant) {
     throw httpError(403, "Invalid participant credentials.");
   }
 
@@ -282,24 +273,43 @@ async function normalizeLobbyHost(tx, lobby, participants, { status = lobby.stat
 
   await tx.multiplayerLobby.update({
     data: {
+      abandonedAt: status === LOBBY_STATUSES.ABANDONED ? new Date() : null,
       hostUserId: nextHost ? nextHost.userId || nextHost.clientId : null,
+      lastActivityAt: new Date(),
+      stateVersion: { increment: 1 },
       status,
-      updatedAt: new Date(),
     },
     where: { id: lobby.id },
   });
+
+  if (lobby.game?.id && lobby.game.status === "active") {
+    await tx.multiplayerGame.update({
+      data: { stateVersion: { increment: 1 } },
+      where: { id: lobby.game.id },
+    });
+  }
+
+  const previousHost = (lobby.participants || []).find((participant) => participant.isHost);
+
+  if (previousHost?.id && nextHost?.id && previousHost.id !== nextHost.id) {
+    observeMultiplayerEvent("host_transferred", {
+      lobbyId: safeIdentifier(lobby.id),
+      participantId: safeIdentifier(nextHost.id),
+    });
+  }
 
   return nextHost?.id || null;
 }
 
 async function reactivateExistingParticipant(tx, lobby, participant, identity) {
-  const participantToken = participant.sessionToken || generateParticipantToken();
+  const { participantTokenHash, rawToken } = issueParticipantToken();
   const updatedParticipant = await tx.multiplayerParticipant.update({
     data: {
       clientId: participant.clientId || identity.clientId,
       isActive: true,
       leftAt: null,
-      sessionToken: participantToken,
+      participantTokenHash,
+      sessionToken: null,
       userId: participant.userId || identity.userId,
     },
     where: { id: participant.id },
@@ -317,7 +327,12 @@ async function reactivateExistingParticipant(tx, lobby, participant, identity) {
   });
   const finalParticipant = updatedLobby.participants.find((candidate) => candidate.id === updatedParticipant.id);
 
-  return responseForParticipant(updatedLobby, finalParticipant);
+  observeMultiplayerEvent("participant_reactivated", {
+    lobbyId: safeIdentifier(lobby.id),
+    participantId: safeIdentifier(updatedParticipant.id),
+  });
+
+  return responseForParticipant(updatedLobby, finalParticipant, rawToken);
 }
 
 async function createMultiplayerLobby({ clientId, hostName, settings, userId }) {
@@ -332,7 +347,7 @@ async function createMultiplayerLobby({ clientId, hostName, settings, userId }) 
     try {
       return await runSerializableTransaction(prisma, async (tx) => {
         const code = await generateUniqueLobbyCode(tx);
-        const participantToken = generateParticipantToken();
+        const { participantTokenHash, rawToken } = issueParticipantToken();
         const lobby = await tx.multiplayerLobby.create({
           data: {
             code,
@@ -344,7 +359,8 @@ async function createMultiplayerLobby({ clientId, hostName, settings, userId }) 
                 isActive: true,
                 isHost: true,
                 name: normalizeName(hostName, "Host"),
-                sessionToken: participantToken,
+                participantTokenHash,
+                sessionToken: null,
                 userId: normalizedUserId,
               },
             },
@@ -352,7 +368,12 @@ async function createMultiplayerLobby({ clientId, hostName, settings, userId }) 
           include: lobbyWithParticipants,
         });
 
-        return responseForParticipant(lobby, lobby.participants[0]);
+        observeMultiplayerEvent("lobby_created", {
+          lobbyId: safeIdentifier(lobby.id),
+          participantCount: 1,
+        });
+
+        return responseForParticipant(lobby, lobby.participants[0], rawToken);
       });
     } catch (error) {
       if (!isUniqueConstraintError(error) || attempt === MAX_TRANSACTION_ATTEMPTS - 1) {
@@ -396,19 +417,24 @@ async function joinMultiplayerLobby({ clientId, code, playerName, userId }) {
           throw httpError(409, "This lobby has already started.");
         }
 
+        const { participantTokenHash, rawToken } = issueParticipantToken();
         const participant = await tx.multiplayerParticipant.create({
           data: {
             clientId: normalizedClientId,
             isActive: true,
             lobbyId: lobby.id,
             name: normalizeName(playerName, "Player"),
-            sessionToken: generateParticipantToken(),
+            participantTokenHash,
+            sessionToken: null,
             userId: normalizedUserId,
           },
         });
 
         await tx.multiplayerLobby.update({
-          data: { updatedAt: new Date() },
+          data: {
+            lastActivityAt: new Date(),
+            stateVersion: { increment: 1 },
+          },
           where: { id: lobby.id },
         });
 
@@ -417,7 +443,12 @@ async function joinMultiplayerLobby({ clientId, code, playerName, userId }) {
           where: { id: lobby.id },
         });
 
-        return responseForParticipant(updatedLobby, participant);
+        observeMultiplayerEvent("participant_joined", {
+          lobbyId: safeIdentifier(lobby.id),
+          participantId: safeIdentifier(participant.id),
+        });
+
+        return responseForParticipant(updatedLobby, participant, rawToken);
       });
     } catch (error) {
       if (!isUniqueConstraintError(error)) {
@@ -481,7 +512,7 @@ async function leaveMultiplayerLobby({ lobbyId, participantId, participantToken 
       throw httpError(404, "Lobby not found.");
     }
 
-    const participant = participantForCredential(lobby, { participantId, participantToken });
+    const participant = await participantForCredential(tx, lobby, { participantId, participantToken });
 
     if (lobby.status === LOBBY_STATUSES.WAITING) {
       await tx.multiplayerParticipant.delete({ where: { id: participant.id } });
@@ -514,6 +545,11 @@ async function leaveMultiplayerLobby({ lobbyId, participantId, participantToken 
       where: { id: lobby.id },
     });
 
+    observeMultiplayerEvent("participant_left", {
+      lobbyId: safeIdentifier(lobby.id),
+      participantId: safeIdentifier(participant.id),
+    });
+
     return serializeLobby(updatedLobby);
   });
 }
@@ -531,7 +567,7 @@ async function startMultiplayerLobby({ lobbyId, participantId, participantToken 
       throw httpError(404, "Lobby not found.");
     }
 
-    const participant = participantForCredential(lobby, { participantId, participantToken });
+    const participant = await participantForCredential(tx, lobby, { participantId, participantToken });
 
     if (!participant.isActive || !participant.isHost) {
       throw httpError(403, "Only the active host can start this lobby.");
@@ -542,7 +578,11 @@ async function startMultiplayerLobby({ lobbyId, participantId, participantToken 
     }
 
     const updatedLobby = await tx.multiplayerLobby.update({
-      data: { status: LOBBY_STATUSES.STARTED },
+      data: {
+        lastActivityAt: new Date(),
+        stateVersion: { increment: 1 },
+        status: LOBBY_STATUSES.STARTED,
+      },
       include: lobbyWithParticipants,
       where: { id: lobby.id },
     });
