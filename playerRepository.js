@@ -1,6 +1,7 @@
 const fs = require("fs/promises");
 const path = require("path");
 const { applyGoatRankingsToPlayers, loadCachedGoatRankings } = require("./mediaGoatRankings");
+const { applyLegacyPoints } = require("./legacyPoints");
 const { normalizePlayerAccoladeRecords } = require("./playerAccoladeRecords");
 const { normalizePlayerTeams } = require("./teamFranchises");
 const { getPrismaClient } = require("./db");
@@ -366,7 +367,9 @@ function databaseRowToPlayer(row) {
 
 async function normalizePlayersForApi(players) {
   const goatRankings = await loadCachedGoatRankings();
-  const normalizedPlayers = normalizePlayerAccoladeRecords(players).map(normalizePlayerTeams);
+  const normalizedPlayers = applyLegacyPoints(
+    normalizePlayerAccoladeRecords(players).map(normalizePlayerTeams),
+  );
 
   return applyGoatRankingsToPlayers(normalizedPlayers, goatRankings);
 }

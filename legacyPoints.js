@@ -1,35 +1,6 @@
-const { ABA_ACCOLADE_WEIGHTS } = require("./abaAccolades");
+const { BASE_ACCOLADE_WEIGHTS } = require("./accoladeWeights");
 
-const ACCOLADE_WEIGHTS = {
-  finals_mvp_count: 7.5,
-  estimated_finals_mvp_count: 7.5,
-  mvp_count: 5,
-  all_nba_1st: 7,
-  all_nba_2nd: 5.5,
-  all_nba_3rd: 4,
-  dpoy_count: 2.5,
-  all_def_1st: 2,
-  all_def_2nd: 1.5,
-  scoring_titles: 3,
-  assist_titles: 3,
-  rebound_titles: 2,
-  three_point_titles: 2.5,
-  steal_titles: 1.5,
-  block_titles: 1.5,
-  // no more olympics point value
-  all_star_mvp_count: 1.1,
-  three_point_contest_wins: 1,
-  all_star_selections: 1,
-  championship_rings: 1,
-  "6moy": 1,
-  most_improved: 1,
-  roy_won: 1.1,
-  all_rookie_1st: 1,
-  all_rookie_2nd: 0.75,
-  seasons_played: 0.25,
-  games_started: 0.01,
-  ...ABA_ACCOLADE_WEIGHTS,
-};
+const ACCOLADE_WEIGHTS = BASE_ACCOLADE_WEIGHTS;
 const ACCOLADE_WEIGHT_ENTRIES = Object.entries(ACCOLADE_WEIGHTS);
 const LEGACY_ENGINE_FACTORS = {
   // Raised from 0.2 to 0.6 to make the drop-off over time aggressive
@@ -50,11 +21,30 @@ function numericAccoladeValue(value) {
   return Number.isFinite(numeric) ? numeric : 0;
 }
 
-function calculateLegacyScoreBreakdown(accolades = {}, engineFactors = LEGACY_ENGINE_FACTORS) {
+function calculateLegacyScoreBreakdown(
+  accolades = {},
+  engineFactors = LEGACY_ENGINE_FACTORS,
+  weights = ACCOLADE_WEIGHTS,
+) {
   let basePoints = 0;
+  const contributions = [];
+  const weightEntries = weights === ACCOLADE_WEIGHTS ? ACCOLADE_WEIGHT_ENTRIES : Object.entries(weights || {});
 
-  for (const [key, weight] of ACCOLADE_WEIGHT_ENTRIES) {
-    basePoints += numericAccoladeValue(accolades[key]) * weight;
+  for (const [key, rawWeight] of weightEntries) {
+    const count = numericAccoladeValue(accolades[key]);
+    const weight = Number(rawWeight || 0);
+    const points = count * weight;
+
+    basePoints += points;
+
+    if (count > 0 || points !== 0) {
+      contributions.push({
+        key,
+        count,
+        weight,
+        basePoints: Number(points.toFixed(4)),
+      });
+    }
   }
 
   const {
@@ -72,6 +62,7 @@ function calculateLegacyScoreBreakdown(accolades = {}, engineFactors = LEGACY_EN
 
   return {
     basePoints,
+    contributions,
     seasons,
     descent,
     ascent,
@@ -96,6 +87,7 @@ function applyLegacyPoints(players) {
 
 module.exports = {
   ACCOLADE_WEIGHTS,
+  BASE_ACCOLADE_WEIGHTS,
   LEGACY_ENGINE_FACTORS,
   applyLegacyPoints,
   calculateLegacyScoreBreakdown,

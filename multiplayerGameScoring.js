@@ -6,6 +6,7 @@ const {
   playerMetricValue,
   scoreSeasonAgainstLeague,
 } = require("./eraRelativeClassicPoints");
+const { BASE_ACCOLADE_WEIGHTS } = require("./accoladeWeights");
 
 const STAT_MODES = Object.freeze({
   LEAGUE_ADJUSTED: "leagueAdjusted",
@@ -28,54 +29,22 @@ const SCORE_WEIGHTS = Object.freeze({
 });
 
 const ACCOLADE_SCORE_MULTIPLIER = 0.5;
-const ACCOLADE_WEIGHTS = Object.freeze({
-  finals_mvp_count: 7.5,
-  estimated_finals_mvp_count: 7.5,
-  mvp_count: 5,
-  aba_mvp_count: 7,
-  aba_playoffs_mvp_count: 5,
-  all_nba_1st: 7,
-  all_nba_2nd: 5.5,
-  all_nba_3rd: 4,
-  aba_all_league_1st: 6,
-  aba_all_league_2nd: 4,
-  dpoy_count: 2.5,
-  all_def_1st: 2,
-  all_def_2nd: 1.5,
-  aba_all_def_1st: 1.75,
-  aba_all_def_2nd: 1.25,
-  scoring_titles: 3,
-  assist_titles: 3,
-  rebound_titles: 2,
-  aba_scoring_titles: 2.5,
-  aba_assist_titles: 2.5,
-  aba_rebound_titles: 1.75,
-  three_point_titles: 2.5,
-  steal_titles: 1.5,
-  block_titles: 1.5,
-  all_star_mvp_count: 1.1,
-  aba_all_star_mvp_count: 1,
-  three_point_contest_wins: 1,
-  all_star_selections: 1,
-  aba_all_star_selections: 0.8,
-  championship_rings: 1,
-  aba_championship_rings: 2,
-  "6moy": 1,
-  most_improved: 1,
-  roy_won: 1.1,
-  aba_rookie_of_year_count: 1,
-  all_rookie_1st: 1,
-  all_rookie_2nd: 0.75,
-  seasons_played: 0.25,
-});
+const ACCOLADE_WEIGHTS = BASE_ACCOLADE_WEIGHTS;
 
 const MERGED_ACCOLADE_KEYS = Object.freeze([
   "mvp_count",
+  "estimated_mvp_count",
+  "mvp_shares",
+  "estimated_mvp_shares",
   "finals_mvp_count",
   "estimated_finals_mvp_count",
   "aba_mvp_count",
+  "aba_mvp_shares",
   "aba_playoffs_mvp_count",
   "dpoy_count",
+  "estimated_dpoy_count",
+  "dpoy_shares",
+  "estimated_dpoy_shares",
   "championship_rings",
   "aba_championship_rings",
   "most_improved",

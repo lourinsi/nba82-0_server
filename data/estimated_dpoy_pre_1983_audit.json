@@ -1,0 +1,5229 @@
+{
+  "generated_at": "2026-12-10T03:35:29.101Z",
+  "notes": [
+    "Strictly covers pre-1982-83 seasons (1946-47 through 1981-82) for estimated DPOY and pre-1955-56 seasons (1946-47 through 1954-55) for estimated MVP.",
+    "Adjusted spelling 'Micheal Ray Richardson' -> 'Michael Ray Richardson' (bref_id: richami01) in 1979-80 and 1980-81 to match Basketball-Reference player records.",
+    "Players who only played for defunct early BAA/NBA franchises (e.g., Bob Feerick WSC, Buddy Jeannette BLB, Alex Groza INO) or retired before 1951-52 position tracking are flagged with in_dataset: false."
+  ],
+  "estimated_dpoy_pre_1983": [
+    {
+      "season": "1946-47",
+      "era": "40's",
+      "winner": {
+        "player": "Bob Feerick",
+        "bref_id": "feeribo01",
+        "original_team": "WSC",
+        "franchise_team": null,
+        "in_dataset": false,
+        "status": "skipped_non_continuity_or_early_baa",
+        "bref_verification": null
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Bob Feerick",
+          "bref_id": "feeribo01",
+          "original_team": "WSC",
+          "franchise_team": null,
+          "share": 0.62,
+          "in_dataset": false,
+          "bref_verification": null
+        },
+        {
+          "rank": 2,
+          "player": "Bones McKinney",
+          "bref_id": "mckinbo01",
+          "original_team": "WSC",
+          "franchise_team": null,
+          "share": 0.42,
+          "in_dataset": true,
+          "bref_verification": null
+        },
+        {
+          "rank": 3,
+          "player": "Chick Halbert",
+          "bref_id": "halbech01",
+          "original_team": "CHS",
+          "franchise_team": null,
+          "share": 0.3,
+          "in_dataset": false,
+          "bref_verification": null
+        },
+        {
+          "rank": 4,
+          "player": "Stan Miasek",
+          "bref_id": "miasest01",
+          "original_team": "DTF",
+          "franchise_team": null,
+          "share": 0.2,
+          "in_dataset": true,
+          "bref_verification": null
+        },
+        {
+          "rank": 5,
+          "player": "Connie Simmons",
+          "bref_id": "simmoco01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.14,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 60,
+            "dws": 0.9,
+            "all_def_team": null,
+            "rpg": null,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1947-48",
+      "era": "40's",
+      "winner": {
+        "player": "Bob Feerick",
+        "bref_id": "feeribo01",
+        "original_team": "WSC",
+        "franchise_team": null,
+        "in_dataset": false,
+        "status": "skipped_non_continuity_or_early_baa",
+        "bref_verification": null
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Bob Feerick",
+          "bref_id": "feeribo01",
+          "original_team": "WSC",
+          "franchise_team": null,
+          "share": 0.58,
+          "in_dataset": false,
+          "bref_verification": null
+        },
+        {
+          "rank": 2,
+          "player": "Buddy Jeannette",
+          "bref_id": "jeannbu01",
+          "original_team": "BLB",
+          "franchise_team": null,
+          "share": 0.44,
+          "in_dataset": false,
+          "bref_verification": null
+        },
+        {
+          "rank": 3,
+          "player": "Chick Halbert",
+          "bref_id": "halbech01",
+          "original_team": "PHW",
+          "franchise_team": "GSW",
+          "share": 0.3,
+          "in_dataset": false,
+          "bref_verification": {
+            "gp": 40,
+            "dws": 2.5,
+            "all_def_team": null,
+            "rpg": null,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Ed Sadowski",
+          "bref_id": "sadowed01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.22,
+          "in_dataset": false,
+          "bref_verification": {
+            "gp": 47,
+            "dws": 0.5,
+            "all_def_team": null,
+            "rpg": null,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Howie Dallmar",
+          "bref_id": "dallmho01",
+          "original_team": "PHW",
+          "franchise_team": "GSW",
+          "share": 0.14,
+          "in_dataset": false,
+          "bref_verification": {
+            "gp": 48,
+            "dws": 4.6,
+            "all_def_team": null,
+            "rpg": null,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1948-49",
+      "era": "40's",
+      "winner": {
+        "player": "George Mikan",
+        "bref_id": "mikange01",
+        "original_team": "MNL",
+        "franchise_team": "LAL",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 60,
+          "dws": 3.2,
+          "all_def_team": null,
+          "rpg": null,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "George Mikan",
+          "bref_id": "mikange01",
+          "original_team": "MNL",
+          "franchise_team": "LAL",
+          "share": 0.82,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 60,
+            "dws": 3.2,
+            "all_def_team": null,
+            "rpg": null,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Jim Pollard",
+          "bref_id": "pollaji01",
+          "original_team": "MNL",
+          "franchise_team": "LAL",
+          "share": 0.34,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 53,
+            "dws": 1.9,
+            "all_def_team": null,
+            "rpg": null,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Arnie Risen",
+          "bref_id": "risenar01",
+          "original_team": "ROC",
+          "franchise_team": "SAC",
+          "share": 0.28,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 60,
+            "dws": 1.2,
+            "all_def_team": null,
+            "rpg": null,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Bob Feerick",
+          "bref_id": "feeribo01",
+          "original_team": "WSC",
+          "franchise_team": null,
+          "share": 0.18,
+          "in_dataset": false,
+          "bref_verification": null
+        },
+        {
+          "rank": 5,
+          "player": "Bones McKinney",
+          "bref_id": "mckinbo01",
+          "original_team": "WSC",
+          "franchise_team": null,
+          "share": 0.1,
+          "in_dataset": true,
+          "bref_verification": null
+        }
+      ]
+    },
+    {
+      "season": "1949-50",
+      "era": "50's",
+      "winner": {
+        "player": "George Mikan",
+        "bref_id": "mikange01",
+        "original_team": "MNL",
+        "franchise_team": "LAL",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 68,
+          "dws": 5.8,
+          "all_def_team": null,
+          "rpg": null,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "George Mikan",
+          "bref_id": "mikange01",
+          "original_team": "MNL",
+          "franchise_team": "LAL",
+          "share": 0.8,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 68,
+            "dws": 5.8,
+            "all_def_team": null,
+            "rpg": null,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Dolph Schayes",
+          "bref_id": "schaydo01",
+          "original_team": "SYR",
+          "franchise_team": "PHI",
+          "share": 0.36,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 64,
+            "dws": 4,
+            "all_def_team": null,
+            "rpg": null,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Vern Mikkelsen",
+          "bref_id": "mikkeve01",
+          "original_team": "MNL",
+          "franchise_team": "LAL",
+          "share": 0.26,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 68,
+            "dws": 3.6,
+            "all_def_team": null,
+            "rpg": null,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Jim Pollard",
+          "bref_id": "pollaji01",
+          "original_team": "MNL",
+          "franchise_team": "LAL",
+          "share": 0.18,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 66,
+            "dws": 4.1,
+            "all_def_team": null,
+            "rpg": null,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Arnie Risen",
+          "bref_id": "risenar01",
+          "original_team": "ROC",
+          "franchise_team": "SAC",
+          "share": 0.12,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 62,
+            "dws": 2.2,
+            "all_def_team": null,
+            "rpg": null,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1950-51",
+      "era": "50's",
+      "winner": {
+        "player": "George Mikan",
+        "bref_id": "mikange01",
+        "original_team": "MNL",
+        "franchise_team": "LAL",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 68,
+          "dws": 7.4,
+          "all_def_team": null,
+          "rpg": 14.1,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "George Mikan",
+          "bref_id": "mikange01",
+          "original_team": "MNL",
+          "franchise_team": "LAL",
+          "share": 0.82,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 68,
+            "dws": 7.4,
+            "all_def_team": null,
+            "rpg": 14.1,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Dolph Schayes",
+          "bref_id": "schaydo01",
+          "original_team": "SYR",
+          "franchise_team": "PHI",
+          "share": 0.38,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 66,
+            "dws": 3.8,
+            "all_def_team": null,
+            "rpg": 16.4,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Arnie Risen",
+          "bref_id": "risenar01",
+          "original_team": "ROC",
+          "franchise_team": "SAC",
+          "share": 0.24,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 66,
+            "dws": 2.8,
+            "all_def_team": null,
+            "rpg": 12,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Harry Gallatin",
+          "bref_id": "gallaha01",
+          "original_team": "NYK",
+          "franchise_team": "NYK",
+          "share": 0.16,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 66,
+            "dws": 1.7,
+            "all_def_team": null,
+            "rpg": 12.1,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Vern Mikkelsen",
+          "bref_id": "mikkeve01",
+          "original_team": "MNL",
+          "franchise_team": "LAL",
+          "share": 0.12,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 64,
+            "dws": 5,
+            "all_def_team": null,
+            "rpg": 10.2,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1951-52",
+      "era": "50's",
+      "winner": {
+        "player": "George Mikan",
+        "bref_id": "mikange01",
+        "original_team": "MNL",
+        "franchise_team": "LAL",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 64,
+          "dws": 8,
+          "all_def_team": null,
+          "rpg": 13.5,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "George Mikan",
+          "bref_id": "mikange01",
+          "original_team": "MNL",
+          "franchise_team": "LAL",
+          "share": 0.84,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 64,
+            "dws": 8,
+            "all_def_team": null,
+            "rpg": 13.5,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Vern Mikkelsen",
+          "bref_id": "mikkeve01",
+          "original_team": "MNL",
+          "franchise_team": "LAL",
+          "share": 0.32,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 66,
+            "dws": 6.6,
+            "all_def_team": null,
+            "rpg": 10.3,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Dolph Schayes",
+          "bref_id": "schaydo01",
+          "original_team": "SYR",
+          "franchise_team": "PHI",
+          "share": 0.26,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 63,
+            "dws": 4,
+            "all_def_team": null,
+            "rpg": 12.3,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Slater Martin",
+          "bref_id": "martisl01",
+          "original_team": "MNL",
+          "franchise_team": "LAL",
+          "share": 0.18,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 66,
+            "dws": 4.5,
+            "all_def_team": null,
+            "rpg": 3.5,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Harry Gallatin",
+          "bref_id": "gallaha01",
+          "original_team": "NYK",
+          "franchise_team": "NYK",
+          "share": 0.12,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 66,
+            "dws": 1.9,
+            "all_def_team": null,
+            "rpg": 10,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1952-53",
+      "era": "50's",
+      "winner": {
+        "player": "George Mikan",
+        "bref_id": "mikange01",
+        "original_team": "MNL",
+        "franchise_team": "LAL",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 70,
+          "dws": 6.9,
+          "all_def_team": null,
+          "rpg": 14.4,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "George Mikan",
+          "bref_id": "mikange01",
+          "original_team": "MNL",
+          "franchise_team": "LAL",
+          "share": 0.84,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 70,
+            "dws": 6.9,
+            "all_def_team": null,
+            "rpg": 14.4,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Dolph Schayes",
+          "bref_id": "schaydo01",
+          "original_team": "SYR",
+          "franchise_team": "PHI",
+          "share": 0.34,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 71,
+            "dws": 5.1,
+            "all_def_team": null,
+            "rpg": 13,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Slater Martin",
+          "bref_id": "martisl01",
+          "original_team": "MNL",
+          "franchise_team": "LAL",
+          "share": 0.24,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 70,
+            "dws": 3.2,
+            "all_def_team": null,
+            "rpg": 2.7,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Vern Mikkelsen",
+          "bref_id": "mikkeve01",
+          "original_team": "MNL",
+          "franchise_team": "LAL",
+          "share": 0.18,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 70,
+            "dws": 4.9,
+            "all_def_team": null,
+            "rpg": 9.3,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Harry Gallatin",
+          "bref_id": "gallaha01",
+          "original_team": "NYK",
+          "franchise_team": "NYK",
+          "share": 0.12,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 70,
+            "dws": 4.4,
+            "all_def_team": null,
+            "rpg": 13.1,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1953-54",
+      "era": "50's",
+      "winner": {
+        "player": "George Mikan",
+        "bref_id": "mikange01",
+        "original_team": "MNL",
+        "franchise_team": "LAL",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 72,
+          "dws": 6.6,
+          "all_def_team": null,
+          "rpg": 14.3,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "George Mikan",
+          "bref_id": "mikange01",
+          "original_team": "MNL",
+          "franchise_team": "LAL",
+          "share": 0.78,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 6.6,
+            "all_def_team": null,
+            "rpg": 14.3,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Dolph Schayes",
+          "bref_id": "schaydo01",
+          "original_team": "SYR",
+          "franchise_team": "PHI",
+          "share": 0.38,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 6.3,
+            "all_def_team": null,
+            "rpg": 12.1,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Slater Martin",
+          "bref_id": "martisl01",
+          "original_team": "MNL",
+          "franchise_team": "LAL",
+          "share": 0.24,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 69,
+            "dws": 3.2,
+            "all_def_team": null,
+            "rpg": 2.4,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Harry Gallatin",
+          "bref_id": "gallaha01",
+          "original_team": "NYK",
+          "franchise_team": "NYK",
+          "share": 0.18,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 2.8,
+            "all_def_team": null,
+            "rpg": 15.3,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Paul Seymour",
+          "bref_id": "seymopa01",
+          "original_team": "SYR",
+          "franchise_team": "PHI",
+          "share": 0.12,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 71,
+            "dws": 4.3,
+            "all_def_team": null,
+            "rpg": 4.1,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1954-55",
+      "era": "50's",
+      "winner": {
+        "player": "Dolph Schayes",
+        "bref_id": "schaydo01",
+        "original_team": "SYR",
+        "franchise_team": "PHI",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 72,
+          "dws": 5.7,
+          "all_def_team": null,
+          "rpg": 12.3,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Dolph Schayes",
+          "bref_id": "schaydo01",
+          "original_team": "SYR",
+          "franchise_team": "PHI",
+          "share": 0.68,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 5.7,
+            "all_def_team": null,
+            "rpg": 12.3,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Mel Hutchins",
+          "bref_id": "hutchme01",
+          "original_team": "FTW",
+          "franchise_team": "DET",
+          "share": 0.38,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 3.5,
+            "all_def_team": null,
+            "rpg": 9.2,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Slater Martin",
+          "bref_id": "martisl01",
+          "original_team": "MNL",
+          "franchise_team": "LAL",
+          "share": 0.28,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 3.2,
+            "all_def_team": null,
+            "rpg": 3.6,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Larry Foust",
+          "bref_id": "foustla01",
+          "original_team": "FTW",
+          "franchise_team": "DET",
+          "share": 0.22,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 70,
+            "dws": 3,
+            "all_def_team": null,
+            "rpg": 10,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Harry Gallatin",
+          "bref_id": "gallaha01",
+          "original_team": "NYK",
+          "franchise_team": "NYK",
+          "share": 0.14,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 3.3,
+            "all_def_team": null,
+            "rpg": 13.8,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1955-56",
+      "era": "50's",
+      "winner": {
+        "player": "Mel Hutchins",
+        "bref_id": "hutchme01",
+        "original_team": "FTW",
+        "franchise_team": "DET",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 66,
+          "dws": 2.4,
+          "all_def_team": null,
+          "rpg": 7.5,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Mel Hutchins",
+          "bref_id": "hutchme01",
+          "original_team": "FTW",
+          "franchise_team": "DET",
+          "share": 0.6,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 66,
+            "dws": 2.4,
+            "all_def_team": null,
+            "rpg": 7.5,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Dolph Schayes",
+          "bref_id": "schaydo01",
+          "original_team": "SYR",
+          "franchise_team": "PHI",
+          "share": 0.44,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 4.9,
+            "all_def_team": null,
+            "rpg": 12.4,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Maurice Stokes",
+          "bref_id": "stokema01",
+          "original_team": "ROC",
+          "franchise_team": "SAC",
+          "share": 0.34,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 67,
+            "dws": 5.9,
+            "all_def_team": null,
+            "rpg": 16.3,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Slater Martin",
+          "bref_id": "martisl01",
+          "original_team": "MNL",
+          "franchise_team": "LAL",
+          "share": 0.2,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 1.8,
+            "all_def_team": null,
+            "rpg": 3.6,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Tom Gola",
+          "bref_id": "golato01",
+          "original_team": "PHW",
+          "franchise_team": "GSW",
+          "share": 0.14,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 68,
+            "dws": 2.5,
+            "all_def_team": null,
+            "rpg": 9.1,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1956-57",
+      "era": "50's",
+      "winner": {
+        "player": "Bill Russell",
+        "bref_id": "russebi01",
+        "original_team": "BOS",
+        "franchise_team": "BOS",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 48,
+          "dws": 4.6,
+          "all_def_team": null,
+          "rpg": 19.6,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Bill Russell",
+          "bref_id": "russebi01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.72,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 48,
+            "dws": 4.6,
+            "all_def_team": null,
+            "rpg": 19.6,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Maurice Stokes",
+          "bref_id": "stokema01",
+          "original_team": "ROC",
+          "franchise_team": "SAC",
+          "share": 0.5,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 6.8,
+            "all_def_team": null,
+            "rpg": 17.4,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Dolph Schayes",
+          "bref_id": "schaydo01",
+          "original_team": "SYR",
+          "franchise_team": "PHI",
+          "share": 0.24,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 3.7,
+            "all_def_team": null,
+            "rpg": 14,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Slater Martin",
+          "bref_id": "martisl01",
+          "original_team": "STL",
+          "franchise_team": "ATL",
+          "share": 0.16,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 66,
+            "dws": 1.9,
+            "all_def_team": null,
+            "rpg": 4.3,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Mel Hutchins",
+          "bref_id": "hutchme01",
+          "original_team": "FTW",
+          "franchise_team": "DET",
+          "share": 0.1,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 1.9,
+            "all_def_team": null,
+            "rpg": 7.9,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1957-58",
+      "era": "50's",
+      "winner": {
+        "player": "Bill Russell",
+        "bref_id": "russebi01",
+        "original_team": "BOS",
+        "franchise_team": "BOS",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 69,
+          "dws": 7.7,
+          "all_def_team": null,
+          "rpg": 22.7,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Bill Russell",
+          "bref_id": "russebi01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.9,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 69,
+            "dws": 7.7,
+            "all_def_team": null,
+            "rpg": 22.7,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Maurice Stokes",
+          "bref_id": "stokema01",
+          "original_team": "CIN",
+          "franchise_team": "SAC",
+          "share": 0.36,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 63,
+            "dws": 5,
+            "all_def_team": null,
+            "rpg": 18.1,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Dolph Schayes",
+          "bref_id": "schaydo01",
+          "original_team": "SYR",
+          "franchise_team": "PHI",
+          "share": 0.22,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 4,
+            "all_def_team": null,
+            "rpg": 14.2,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Slater Martin",
+          "bref_id": "martisl01",
+          "original_team": "STL",
+          "franchise_team": "ATL",
+          "share": 0.14,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 60,
+            "dws": 1.6,
+            "all_def_team": null,
+            "rpg": 3.8,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Bob Pettit",
+          "bref_id": "pettibo01",
+          "original_team": "STL",
+          "franchise_team": "ATL",
+          "share": 0.1,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 70,
+            "dws": 3.4,
+            "all_def_team": null,
+            "rpg": 17.4,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1958-59",
+      "era": "50's",
+      "winner": {
+        "player": "Bill Russell",
+        "bref_id": "russebi01",
+        "original_team": "BOS",
+        "franchise_team": "BOS",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 70,
+          "dws": 8.2,
+          "all_def_team": null,
+          "rpg": 23,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Bill Russell",
+          "bref_id": "russebi01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.92,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 70,
+            "dws": 8.2,
+            "all_def_team": null,
+            "rpg": 23,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Bob Pettit",
+          "bref_id": "pettibo01",
+          "original_team": "STL",
+          "franchise_team": "ATL",
+          "share": 0.3,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 3.5,
+            "all_def_team": null,
+            "rpg": 16.4,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Dolph Schayes",
+          "bref_id": "schaydo01",
+          "original_team": "SYR",
+          "franchise_team": "PHI",
+          "share": 0.22,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 3.6,
+            "all_def_team": null,
+            "rpg": 13.4,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Tom Gola",
+          "bref_id": "golato01",
+          "original_team": "PHW",
+          "franchise_team": "GSW",
+          "share": 0.16,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 64,
+            "dws": 3.6,
+            "all_def_team": null,
+            "rpg": 11.1,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Slater Martin",
+          "bref_id": "martisl01",
+          "original_team": "STL",
+          "franchise_team": "ATL",
+          "share": 0.12,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 71,
+            "dws": 2,
+            "all_def_team": null,
+            "rpg": 3.6,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1959-60",
+      "era": "60's",
+      "winner": {
+        "player": "Bill Russell",
+        "bref_id": "russebi01",
+        "original_team": "BOS",
+        "franchise_team": "BOS",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 74,
+          "dws": 8.9,
+          "all_def_team": null,
+          "rpg": 24,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Bill Russell",
+          "bref_id": "russebi01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.9,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 74,
+            "dws": 8.9,
+            "all_def_team": null,
+            "rpg": 24,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Wilt Chamberlain",
+          "bref_id": "chambwi01",
+          "original_team": "PHW",
+          "franchise_team": "GSW",
+          "share": 0.42,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 8,
+            "all_def_team": null,
+            "rpg": 27,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Bob Pettit",
+          "bref_id": "pettibo01",
+          "original_team": "STL",
+          "franchise_team": "ATL",
+          "share": 0.18,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 3.2,
+            "all_def_team": null,
+            "rpg": 17,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Tom Gola",
+          "bref_id": "golato01",
+          "original_team": "PHW",
+          "franchise_team": "GSW",
+          "share": 0.12,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 75,
+            "dws": 5.4,
+            "all_def_team": null,
+            "rpg": 10.4,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Dolph Schayes",
+          "bref_id": "schaydo01",
+          "original_team": "SYR",
+          "franchise_team": "PHI",
+          "share": 0.1,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 75,
+            "dws": 3.3,
+            "all_def_team": null,
+            "rpg": 12.8,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1960-61",
+      "era": "60's",
+      "winner": {
+        "player": "Bill Russell",
+        "bref_id": "russebi01",
+        "original_team": "BOS",
+        "franchise_team": "BOS",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 78,
+          "dws": 11.3,
+          "all_def_team": null,
+          "rpg": 23.9,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Bill Russell",
+          "bref_id": "russebi01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.92,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 78,
+            "dws": 11.3,
+            "all_def_team": null,
+            "rpg": 23.9,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Wilt Chamberlain",
+          "bref_id": "chambwi01",
+          "original_team": "PHW",
+          "franchise_team": "GSW",
+          "share": 0.4,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 79,
+            "dws": 6.5,
+            "all_def_team": null,
+            "rpg": 27.2,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Tom Gola",
+          "bref_id": "golato01",
+          "original_team": "PHW",
+          "franchise_team": "GSW",
+          "share": 0.16,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 74,
+            "dws": 3.3,
+            "all_def_team": null,
+            "rpg": 9.4,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Bob Pettit",
+          "bref_id": "pettibo01",
+          "original_team": "STL",
+          "franchise_team": "ATL",
+          "share": 0.14,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 76,
+            "dws": 6.5,
+            "all_def_team": null,
+            "rpg": 20.3,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Larry Costello",
+          "bref_id": "costela01",
+          "original_team": "SYR",
+          "franchise_team": "PHI",
+          "share": 0.1,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 75,
+            "dws": 2.3,
+            "all_def_team": null,
+            "rpg": 3.9,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1961-62",
+      "era": "60's",
+      "winner": {
+        "player": "Bill Russell",
+        "bref_id": "russebi01",
+        "original_team": "BOS",
+        "franchise_team": "BOS",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 76,
+          "dws": 11.6,
+          "all_def_team": null,
+          "rpg": 23.6,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Bill Russell",
+          "bref_id": "russebi01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.9,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 76,
+            "dws": 11.6,
+            "all_def_team": null,
+            "rpg": 23.6,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Wilt Chamberlain",
+          "bref_id": "chambwi01",
+          "original_team": "PHW",
+          "franchise_team": "GSW",
+          "share": 0.42,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 80,
+            "dws": 6,
+            "all_def_team": null,
+            "rpg": 25.7,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Tom Sanders",
+          "bref_id": "sandeto01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.18,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 80,
+            "dws": 5.1,
+            "all_def_team": null,
+            "rpg": 9.5,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Bob Pettit",
+          "bref_id": "pettibo01",
+          "original_team": "STL",
+          "franchise_team": "ATL",
+          "share": 0.14,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 78,
+            "dws": 1.9,
+            "all_def_team": null,
+            "rpg": 18.7,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Jerry West",
+          "bref_id": "westje01",
+          "original_team": "LAL",
+          "franchise_team": "LAL",
+          "share": 0.1,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 75,
+            "dws": 3.1,
+            "all_def_team": null,
+            "rpg": 7.9,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1962-63",
+      "era": "60's",
+      "winner": {
+        "player": "Bill Russell",
+        "bref_id": "russebi01",
+        "original_team": "BOS",
+        "franchise_team": "BOS",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 78,
+          "dws": 12.6,
+          "all_def_team": null,
+          "rpg": 23.6,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Bill Russell",
+          "bref_id": "russebi01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.92,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 78,
+            "dws": 12.6,
+            "all_def_team": null,
+            "rpg": 23.6,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Wilt Chamberlain",
+          "bref_id": "chambwi01",
+          "original_team": "SFW",
+          "franchise_team": "GSW",
+          "share": 0.36,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 80,
+            "dws": 5,
+            "all_def_team": null,
+            "rpg": 24.3,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Tom Sanders",
+          "bref_id": "sandeto01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.18,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 80,
+            "dws": 4.5,
+            "all_def_team": null,
+            "rpg": 7.2,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "K.C. Jones",
+          "bref_id": "joneskc01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.16,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 79,
+            "dws": 4.2,
+            "all_def_team": null,
+            "rpg": 3.3,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Jerry West",
+          "bref_id": "westje01",
+          "original_team": "LAL",
+          "franchise_team": "LAL",
+          "share": 0.12,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 55,
+            "dws": 2.6,
+            "all_def_team": null,
+            "rpg": 7,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1963-64",
+      "era": "60's",
+      "winner": {
+        "player": "Bill Russell",
+        "bref_id": "russebi01",
+        "original_team": "BOS",
+        "franchise_team": "BOS",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 78,
+          "dws": 16,
+          "all_def_team": null,
+          "rpg": 24.7,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Bill Russell",
+          "bref_id": "russebi01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.96,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 78,
+            "dws": 16,
+            "all_def_team": null,
+            "rpg": 24.7,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Wilt Chamberlain",
+          "bref_id": "chambwi01",
+          "original_team": "SFW",
+          "franchise_team": "GSW",
+          "share": 0.34,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 80,
+            "dws": 10.6,
+            "all_def_team": null,
+            "rpg": 22.3,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "K.C. Jones",
+          "bref_id": "joneskc01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.18,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 80,
+            "dws": 7,
+            "all_def_team": null,
+            "rpg": 4.7,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Tom Sanders",
+          "bref_id": "sandeto01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.14,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 80,
+            "dws": 6.1,
+            "all_def_team": null,
+            "rpg": 8.3,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Jerry West",
+          "bref_id": "westje01",
+          "original_team": "LAL",
+          "franchise_team": "LAL",
+          "share": 0.12,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 1.8,
+            "all_def_team": null,
+            "rpg": 6,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1964-65",
+      "era": "60's",
+      "winner": {
+        "player": "Bill Russell",
+        "bref_id": "russebi01",
+        "original_team": "BOS",
+        "franchise_team": "BOS",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 78,
+          "dws": 14.4,
+          "all_def_team": null,
+          "rpg": 24.1,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Bill Russell",
+          "bref_id": "russebi01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.94,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 78,
+            "dws": 14.4,
+            "all_def_team": null,
+            "rpg": 24.1,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Nate Thurmond",
+          "bref_id": "thurmna01",
+          "original_team": "SFW",
+          "franchise_team": "GSW",
+          "share": 0.3,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 77,
+            "dws": 5.1,
+            "all_def_team": null,
+            "rpg": 18.1,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Wilt Chamberlain",
+          "bref_id": "chambwi01",
+          "original_team": "PHI",
+          "franchise_team": "PHI",
+          "share": 0.24,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 73,
+            "dws": 5.5,
+            "all_def_team": null,
+            "rpg": 22.9,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "K.C. Jones",
+          "bref_id": "joneskc01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.14,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 78,
+            "dws": 6.2,
+            "all_def_team": null,
+            "rpg": 4.1,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Jerry West",
+          "bref_id": "westje01",
+          "original_team": "LAL",
+          "franchise_team": "LAL",
+          "share": 0.12,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 74,
+            "dws": 1.9,
+            "all_def_team": null,
+            "rpg": 6,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1965-66",
+      "era": "60's",
+      "winner": {
+        "player": "Bill Russell",
+        "bref_id": "russebi01",
+        "original_team": "BOS",
+        "franchise_team": "BOS",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 78,
+          "dws": 11.4,
+          "all_def_team": null,
+          "rpg": 22.8,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Bill Russell",
+          "bref_id": "russebi01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.88,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 78,
+            "dws": 11.4,
+            "all_def_team": null,
+            "rpg": 22.8,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Wilt Chamberlain",
+          "bref_id": "chambwi01",
+          "original_team": "PHI",
+          "franchise_team": "PHI",
+          "share": 0.38,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 79,
+            "dws": 8.5,
+            "all_def_team": null,
+            "rpg": 24.6,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Nate Thurmond",
+          "bref_id": "thurmna01",
+          "original_team": "SFW",
+          "franchise_team": "GSW",
+          "share": 0.24,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 73,
+            "dws": 4,
+            "all_def_team": null,
+            "rpg": 18,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "K.C. Jones",
+          "bref_id": "joneskc01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.14,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 80,
+            "dws": 5.6,
+            "all_def_team": null,
+            "rpg": 3.8,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Jerry West",
+          "bref_id": "westje01",
+          "original_team": "LAL",
+          "franchise_team": "LAL",
+          "share": 0.1,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 79,
+            "dws": 2.7,
+            "all_def_team": null,
+            "rpg": 7.1,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1966-67",
+      "era": "60's",
+      "winner": {
+        "player": "Bill Russell",
+        "bref_id": "russebi01",
+        "original_team": "BOS",
+        "franchise_team": "BOS",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 81,
+          "dws": 9.2,
+          "all_def_team": null,
+          "rpg": 21,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Bill Russell",
+          "bref_id": "russebi01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.78,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 81,
+            "dws": 9.2,
+            "all_def_team": null,
+            "rpg": 21,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Wilt Chamberlain",
+          "bref_id": "chambwi01",
+          "original_team": "PHI",
+          "franchise_team": "PHI",
+          "share": 0.56,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 81,
+            "dws": 7,
+            "all_def_team": null,
+            "rpg": 24.2,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Nate Thurmond",
+          "bref_id": "thurmna01",
+          "original_team": "SFW",
+          "franchise_team": "GSW",
+          "share": 0.22,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 65,
+            "dws": 5.6,
+            "all_def_team": null,
+            "rpg": 21.3,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Jerry West",
+          "bref_id": "westje01",
+          "original_team": "LAL",
+          "franchise_team": "LAL",
+          "share": 0.1,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 66,
+            "dws": 2.3,
+            "all_def_team": null,
+            "rpg": 5.9,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Tom Sanders",
+          "bref_id": "sandeto01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.08,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 81,
+            "dws": 2.7,
+            "all_def_team": null,
+            "rpg": 5.4,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1967-68",
+      "era": "60's",
+      "winner": {
+        "player": "Wilt Chamberlain",
+        "bref_id": "chambwi01",
+        "original_team": "PHI",
+        "franchise_team": "PHI",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 82,
+          "dws": 10.7,
+          "all_def_team": null,
+          "rpg": 23.8,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Wilt Chamberlain",
+          "bref_id": "chambwi01",
+          "original_team": "PHI",
+          "franchise_team": "PHI",
+          "share": 0.74,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 82,
+            "dws": 10.7,
+            "all_def_team": null,
+            "rpg": 23.8,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Bill Russell",
+          "bref_id": "russebi01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.62,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 78,
+            "dws": 7.8,
+            "all_def_team": null,
+            "rpg": 18.6,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Dave DeBusschere",
+          "bref_id": "debusda01",
+          "original_team": "DET",
+          "franchise_team": "DET",
+          "share": 0.18,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 80,
+            "dws": 2.9,
+            "all_def_team": null,
+            "rpg": 13.5,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Jerry Sloan",
+          "bref_id": "sloanje01",
+          "original_team": "CHI",
+          "franchise_team": "CHI",
+          "share": 0.12,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 77,
+            "dws": 2.7,
+            "all_def_team": null,
+            "rpg": 7.7,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Zelmo Beaty",
+          "bref_id": "beatyze01",
+          "original_team": "STL",
+          "franchise_team": "ATL",
+          "share": 0.08,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 82,
+            "dws": 3.6,
+            "all_def_team": null,
+            "rpg": 11.7,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1968-69",
+      "era": "60's",
+      "winner": {
+        "player": "Bill Russell",
+        "bref_id": "russebi01",
+        "original_team": "BOS",
+        "franchise_team": "BOS",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 77,
+          "dws": 9.9,
+          "all_def_team": 1,
+          "rpg": 19.3,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Bill Russell",
+          "bref_id": "russebi01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.82,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 77,
+            "dws": 9.9,
+            "all_def_team": 1,
+            "rpg": 19.3,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Nate Thurmond",
+          "bref_id": "thurmna01",
+          "original_team": "SFW",
+          "franchise_team": "GSW",
+          "share": 0.44,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 71,
+            "dws": 6.1,
+            "all_def_team": 1,
+            "rpg": 19.7,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Dave DeBusschere",
+          "bref_id": "debusda01",
+          "original_team": "NYK",
+          "franchise_team": "NYK",
+          "share": 0.22,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 76,
+            "dws": 3.1,
+            "all_def_team": 1,
+            "rpg": 11.7,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Walt Frazier",
+          "bref_id": "fraziwa01",
+          "original_team": "NYK",
+          "franchise_team": "NYK",
+          "share": 0.16,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 80,
+            "dws": 4.4,
+            "all_def_team": 1,
+            "rpg": 6.2,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Jerry Sloan",
+          "bref_id": "sloanje01",
+          "original_team": "CHI",
+          "franchise_team": "CHI",
+          "share": 0.1,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 78,
+            "dws": 4.1,
+            "all_def_team": 1,
+            "rpg": 7.9,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1969-70",
+      "era": "70's",
+      "winner": {
+        "player": "Walt Frazier",
+        "bref_id": "fraziwa01",
+        "original_team": "NYK",
+        "franchise_team": "NYK",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 77,
+          "dws": 6.4,
+          "all_def_team": 1,
+          "rpg": 6,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Walt Frazier",
+          "bref_id": "fraziwa01",
+          "original_team": "NYK",
+          "franchise_team": "NYK",
+          "share": 0.62,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 77,
+            "dws": 6.4,
+            "all_def_team": 1,
+            "rpg": 6,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Willis Reed",
+          "bref_id": "reedwi01",
+          "original_team": "NYK",
+          "franchise_team": "NYK",
+          "share": 0.5,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 81,
+            "dws": 7.5,
+            "all_def_team": 1,
+            "rpg": 13.9,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Dave DeBusschere",
+          "bref_id": "debusda01",
+          "original_team": "NYK",
+          "franchise_team": "NYK",
+          "share": 0.3,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 79,
+            "dws": 5.8,
+            "all_def_team": 1,
+            "rpg": 10,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Jerry West",
+          "bref_id": "westje01",
+          "original_team": "LAL",
+          "franchise_team": "LAL",
+          "share": 0.18,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 74,
+            "dws": 3.7,
+            "all_def_team": 1,
+            "rpg": 4.6,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Jerry Sloan",
+          "bref_id": "sloanje01",
+          "original_team": "CHI",
+          "franchise_team": "CHI",
+          "share": 0.12,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 53,
+            "dws": 1.8,
+            "all_def_team": 2,
+            "rpg": 7,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1970-71",
+      "era": "70's",
+      "winner": {
+        "player": "Walt Frazier",
+        "bref_id": "fraziwa01",
+        "original_team": "NYK",
+        "franchise_team": "NYK",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 80,
+          "dws": 6.7,
+          "all_def_team": 1,
+          "rpg": 6.8,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Walt Frazier",
+          "bref_id": "fraziwa01",
+          "original_team": "NYK",
+          "franchise_team": "NYK",
+          "share": 0.66,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 80,
+            "dws": 6.7,
+            "all_def_team": 1,
+            "rpg": 6.8,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Dave DeBusschere",
+          "bref_id": "debusda01",
+          "original_team": "NYK",
+          "franchise_team": "NYK",
+          "share": 0.42,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 81,
+            "dws": 6.4,
+            "all_def_team": 1,
+            "rpg": 11.1,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Nate Thurmond",
+          "bref_id": "thurmna01",
+          "original_team": "SFW",
+          "franchise_team": "GSW",
+          "share": 0.32,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 82,
+            "dws": 3.4,
+            "all_def_team": 1,
+            "rpg": 13.8,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Kareem Abdul-Jabbar",
+          "bref_id": "abdulka01",
+          "original_team": "MIL",
+          "franchise_team": "MIL",
+          "share": 0.2,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 82,
+            "dws": 5.3,
+            "all_def_team": 2,
+            "rpg": 16,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Jerry West",
+          "bref_id": "westje01",
+          "original_team": "LAL",
+          "franchise_team": "LAL",
+          "share": 0.14,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 69,
+            "dws": 2.5,
+            "all_def_team": 1,
+            "rpg": 4.6,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1971-72",
+      "era": "70's",
+      "winner": {
+        "player": "Wilt Chamberlain",
+        "bref_id": "chambwi01",
+        "original_team": "LAL",
+        "franchise_team": "LAL",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 82,
+          "dws": 7.9,
+          "all_def_team": 1,
+          "rpg": 19.2,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Wilt Chamberlain",
+          "bref_id": "chambwi01",
+          "original_team": "LAL",
+          "franchise_team": "LAL",
+          "share": 0.78,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 82,
+            "dws": 7.9,
+            "all_def_team": 1,
+            "rpg": 19.2,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Nate Thurmond",
+          "bref_id": "thurmna01",
+          "original_team": "GSW",
+          "franchise_team": "GSW",
+          "share": 0.36,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 78,
+            "dws": 6.4,
+            "all_def_team": 2,
+            "rpg": 16.1,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Walt Frazier",
+          "bref_id": "fraziwa01",
+          "original_team": "NYK",
+          "franchise_team": "NYK",
+          "share": 0.28,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 77,
+            "dws": 4.2,
+            "all_def_team": 1,
+            "rpg": 6.7,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Dave DeBusschere",
+          "bref_id": "debusda01",
+          "original_team": "NYK",
+          "franchise_team": "NYK",
+          "share": 0.18,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 80,
+            "dws": 4.9,
+            "all_def_team": 1,
+            "rpg": 11.3,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Jerry West",
+          "bref_id": "westje01",
+          "original_team": "LAL",
+          "franchise_team": "LAL",
+          "share": 0.14,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 77,
+            "dws": 4.9,
+            "all_def_team": 1,
+            "rpg": 4.2,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1972-73",
+      "era": "70's",
+      "winner": {
+        "player": "Wilt Chamberlain",
+        "bref_id": "chambwi01",
+        "original_team": "LAL",
+        "franchise_team": "LAL",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 82,
+          "dws": 7.5,
+          "all_def_team": 1,
+          "rpg": 18.6,
+          "spg": null,
+          "bpg": 5.4
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Wilt Chamberlain",
+          "bref_id": "chambwi01",
+          "original_team": "LAL",
+          "franchise_team": "LAL",
+          "share": 0.74,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 82,
+            "dws": 7.5,
+            "all_def_team": 1,
+            "rpg": 18.6,
+            "spg": null,
+            "bpg": 5.4
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Nate Thurmond",
+          "bref_id": "thurmna01",
+          "original_team": "GSW",
+          "franchise_team": "GSW",
+          "share": 0.4,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 79,
+            "dws": 6.7,
+            "all_def_team": 2,
+            "rpg": 17.1,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Dave DeBusschere",
+          "bref_id": "debusda01",
+          "original_team": "NYK",
+          "franchise_team": "NYK",
+          "share": 0.26,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 77,
+            "dws": 5.8,
+            "all_def_team": 1,
+            "rpg": 10.2,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Walt Frazier",
+          "bref_id": "fraziwa01",
+          "original_team": "NYK",
+          "franchise_team": "NYK",
+          "share": 0.2,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 78,
+            "dws": 5.7,
+            "all_def_team": 1,
+            "rpg": 7.3,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "John Havlicek",
+          "bref_id": "havlijo01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.14,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 80,
+            "dws": 7.2,
+            "all_def_team": 1,
+            "rpg": 7.1,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1973-74",
+      "era": "70's",
+      "winner": {
+        "player": "Kareem Abdul-Jabbar",
+        "bref_id": "abdulka01",
+        "original_team": "MIL",
+        "franchise_team": "MIL",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 81,
+          "dws": 7.9,
+          "all_def_team": 1,
+          "rpg": 14.5,
+          "spg": 1.4,
+          "bpg": 3.5
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Kareem Abdul-Jabbar",
+          "bref_id": "abdulka01",
+          "original_team": "MIL",
+          "franchise_team": "MIL",
+          "share": 0.76,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 81,
+            "dws": 7.9,
+            "all_def_team": 1,
+            "rpg": 14.5,
+            "spg": 1.4,
+            "bpg": 3.5
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Nate Thurmond",
+          "bref_id": "thurmna01",
+          "original_team": "GSW",
+          "franchise_team": "GSW",
+          "share": 0.36,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 62,
+            "dws": 3.4,
+            "all_def_team": 2,
+            "rpg": 14.2,
+            "spg": 0.7,
+            "bpg": 2.9
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Dave DeBusschere",
+          "bref_id": "debusda01",
+          "original_team": "NYK",
+          "franchise_team": "NYK",
+          "share": 0.26,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 71,
+            "dws": 4.6,
+            "all_def_team": 1,
+            "rpg": 10.7,
+            "spg": 0.9,
+            "bpg": 0.5
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Walt Frazier",
+          "bref_id": "fraziwa01",
+          "original_team": "NYK",
+          "franchise_team": "NYK",
+          "share": 0.2,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 80,
+            "dws": 5.1,
+            "all_def_team": 1,
+            "rpg": 6.7,
+            "spg": 2,
+            "bpg": 0.2
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Jerry Sloan",
+          "bref_id": "sloanje01",
+          "original_team": "CHI",
+          "franchise_team": "CHI",
+          "share": 0.14,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 77,
+            "dws": 5.2,
+            "all_def_team": 1,
+            "rpg": 7.2,
+            "spg": 2.4,
+            "bpg": 0.1
+          }
+        }
+      ]
+    },
+    {
+      "season": "1974-75",
+      "era": "70's",
+      "winner": {
+        "player": "Kareem Abdul-Jabbar",
+        "bref_id": "abdulka01",
+        "original_team": "MIL",
+        "franchise_team": "MIL",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 65,
+          "dws": 4.8,
+          "all_def_team": 1,
+          "rpg": 14,
+          "spg": 1,
+          "bpg": 3.3
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Kareem Abdul-Jabbar",
+          "bref_id": "abdulka01",
+          "original_team": "MIL",
+          "franchise_team": "MIL",
+          "share": 0.68,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 65,
+            "dws": 4.8,
+            "all_def_team": 1,
+            "rpg": 14,
+            "spg": 1,
+            "bpg": 3.3
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Jerry Sloan",
+          "bref_id": "sloanje01",
+          "original_team": "CHI",
+          "franchise_team": "CHI",
+          "share": 0.42,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 78,
+            "dws": 4.7,
+            "all_def_team": 1,
+            "rpg": 6.9,
+            "spg": 2.2,
+            "bpg": 0.2
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Dave Cowens",
+          "bref_id": "cowenda01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.3,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 65,
+            "dws": 5.2,
+            "all_def_team": 2,
+            "rpg": 14.7,
+            "spg": 1.3,
+            "bpg": 1.1
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Walt Frazier",
+          "bref_id": "fraziwa01",
+          "original_team": "NYK",
+          "franchise_team": "NYK",
+          "share": 0.18,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 78,
+            "dws": 3.5,
+            "all_def_team": 1,
+            "rpg": 6,
+            "spg": 2.4,
+            "bpg": 0.2
+          }
+        },
+        {
+          "rank": 5,
+          "player": "John Havlicek",
+          "bref_id": "havlijo01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.14,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 82,
+            "dws": 3.8,
+            "all_def_team": 1,
+            "rpg": 5.9,
+            "spg": 1.3,
+            "bpg": 0.2
+          }
+        }
+      ]
+    },
+    {
+      "season": "1975-76",
+      "era": "70's",
+      "winner": {
+        "player": "Dave Cowens",
+        "bref_id": "cowenda01",
+        "original_team": "BOS",
+        "franchise_team": "BOS",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 78,
+          "dws": 5.6,
+          "all_def_team": 1,
+          "rpg": 16,
+          "spg": 1.2,
+          "bpg": 0.9
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Dave Cowens",
+          "bref_id": "cowenda01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.64,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 78,
+            "dws": 5.6,
+            "all_def_team": 1,
+            "rpg": 16,
+            "spg": 1.2,
+            "bpg": 0.9
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Kareem Abdul-Jabbar",
+          "bref_id": "abdulka01",
+          "original_team": "LAL",
+          "franchise_team": "LAL",
+          "share": 0.48,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 82,
+            "dws": 7.2,
+            "all_def_team": 2,
+            "rpg": 16.9,
+            "spg": 1.5,
+            "bpg": 4.1
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Paul Silas",
+          "bref_id": "silaspa01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.26,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 81,
+            "dws": 3.9,
+            "all_def_team": 1,
+            "rpg": 12.7,
+            "spg": 0.7,
+            "bpg": 0.4
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Norm Van Lier",
+          "bref_id": "vanlino01",
+          "original_team": "CHI",
+          "franchise_team": "CHI",
+          "share": 0.2,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 76,
+            "dws": 3.3,
+            "all_def_team": 1,
+            "rpg": 5.4,
+            "spg": 2,
+            "bpg": 0.3
+          }
+        },
+        {
+          "rank": 5,
+          "player": "John Havlicek",
+          "bref_id": "havlijo01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.14,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 76,
+            "dws": 2.7,
+            "all_def_team": 1,
+            "rpg": 4.1,
+            "spg": 1.3,
+            "bpg": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "season": "1976-77",
+      "era": "70's",
+      "winner": {
+        "player": "Bill Walton",
+        "bref_id": "waltobi01",
+        "original_team": "POR",
+        "franchise_team": "POR",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 65,
+          "dws": 4.8,
+          "all_def_team": 1,
+          "rpg": 14.4,
+          "spg": 1,
+          "bpg": 3.2
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Bill Walton",
+          "bref_id": "waltobi01",
+          "original_team": "POR",
+          "franchise_team": "POR",
+          "share": 0.72,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 65,
+            "dws": 4.8,
+            "all_def_team": 1,
+            "rpg": 14.4,
+            "spg": 1,
+            "bpg": 3.2
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Bobby Jones",
+          "bref_id": "jonesbo01",
+          "original_team": "DEN",
+          "franchise_team": "DEN",
+          "share": 0.52,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 82,
+            "dws": 5.5,
+            "all_def_team": 1,
+            "rpg": 8.3,
+            "spg": 2.3,
+            "bpg": 2
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Kareem Abdul-Jabbar",
+          "bref_id": "abdulka01",
+          "original_team": "LAL",
+          "franchise_team": "LAL",
+          "share": 0.24,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 82,
+            "dws": 5.9,
+            "all_def_team": 2,
+            "rpg": 13.3,
+            "spg": 1.2,
+            "bpg": 3.2
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Norm Van Lier",
+          "bref_id": "vanlino01",
+          "original_team": "CHI",
+          "franchise_team": "CHI",
+          "share": 0.14,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 82,
+            "dws": 3.6,
+            "all_def_team": 1,
+            "rpg": 4.5,
+            "spg": 1.6,
+            "bpg": 0.2
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Don Buse",
+          "bref_id": "busedo01",
+          "original_team": "IND",
+          "franchise_team": "IND",
+          "share": 0.1,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 81,
+            "dws": 3.1,
+            "all_def_team": 1,
+            "rpg": 3.3,
+            "spg": 3.5,
+            "bpg": 0.2
+          }
+        }
+      ]
+    },
+    {
+      "season": "1977-78",
+      "era": "70's",
+      "winner": {
+        "player": "Bill Walton",
+        "bref_id": "waltobi01",
+        "original_team": "POR",
+        "franchise_team": "POR",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 58,
+          "dws": 4.8,
+          "all_def_team": 1,
+          "rpg": 13.2,
+          "spg": 1,
+          "bpg": 2.5
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Bill Walton",
+          "bref_id": "waltobi01",
+          "original_team": "POR",
+          "franchise_team": "POR",
+          "share": 0.76,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 58,
+            "dws": 4.8,
+            "all_def_team": 1,
+            "rpg": 13.2,
+            "spg": 1,
+            "bpg": 2.5
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Bobby Jones",
+          "bref_id": "jonesbo01",
+          "original_team": "DEN",
+          "franchise_team": "DEN",
+          "share": 0.48,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 75,
+            "dws": 3.6,
+            "all_def_team": 1,
+            "rpg": 8.5,
+            "spg": 1.8,
+            "bpg": 1.7
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Kareem Abdul-Jabbar",
+          "bref_id": "abdulka01",
+          "original_team": "LAL",
+          "franchise_team": "LAL",
+          "share": 0.22,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 62,
+            "dws": 4.4,
+            "all_def_team": 2,
+            "rpg": 12.9,
+            "spg": 1.7,
+            "bpg": 3
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Maurice Lucas",
+          "bref_id": "lucasma01",
+          "original_team": "POR",
+          "franchise_team": "POR",
+          "share": 0.14,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 68,
+            "dws": 3.5,
+            "all_def_team": 1,
+            "rpg": 9.1,
+            "spg": 0.9,
+            "bpg": 0.8
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Lionel Hollins",
+          "bref_id": "hollili01",
+          "original_team": "POR",
+          "franchise_team": "POR",
+          "share": 0.1,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 81,
+            "dws": 3.7,
+            "all_def_team": 1,
+            "rpg": 3.4,
+            "spg": 1.9,
+            "bpg": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "season": "1978-79",
+      "era": "70's",
+      "winner": {
+        "player": "Kareem Abdul-Jabbar",
+        "bref_id": "abdulka01",
+        "original_team": "LAL",
+        "franchise_team": "LAL",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 80,
+          "dws": 5.6,
+          "all_def_team": 1,
+          "rpg": 12.8,
+          "spg": 1,
+          "bpg": 4
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Kareem Abdul-Jabbar",
+          "bref_id": "abdulka01",
+          "original_team": "LAL",
+          "franchise_team": "LAL",
+          "share": 0.66,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 80,
+            "dws": 5.6,
+            "all_def_team": 1,
+            "rpg": 12.8,
+            "spg": 1,
+            "bpg": 4
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Bobby Jones",
+          "bref_id": "jonesbo01",
+          "original_team": "PHI",
+          "franchise_team": "PHI",
+          "share": 0.48,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 80,
+            "dws": 3.8,
+            "all_def_team": 1,
+            "rpg": 6.6,
+            "spg": 1.3,
+            "bpg": 1.2
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Dennis Johnson",
+          "bref_id": "johnsde01",
+          "original_team": "SEA",
+          "franchise_team": "OKC",
+          "share": 0.32,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 80,
+            "dws": 3.8,
+            "all_def_team": 1,
+            "rpg": 4.7,
+            "spg": 1.3,
+            "bpg": 1.2
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Elvin Hayes",
+          "bref_id": "hayesel01",
+          "original_team": "WSB",
+          "franchise_team": "WAS",
+          "share": 0.14,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 82,
+            "dws": 4.9,
+            "all_def_team": null,
+            "rpg": 12.1,
+            "spg": 0.9,
+            "bpg": 2.3
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Don Buse",
+          "bref_id": "busedo01",
+          "original_team": "PHO",
+          "franchise_team": "PHX",
+          "share": 0.12,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 82,
+            "dws": 2.8,
+            "all_def_team": 1,
+            "rpg": 2.6,
+            "spg": 1.9,
+            "bpg": 0.2
+          }
+        }
+      ]
+    },
+    {
+      "season": "1979-80",
+      "era": "80's",
+      "winner": {
+        "player": "Kareem Abdul-Jabbar",
+        "bref_id": "abdulka01",
+        "original_team": "LAL",
+        "franchise_team": "LAL",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 82,
+          "dws": 5.3,
+          "all_def_team": 1,
+          "rpg": 10.8,
+          "spg": 1,
+          "bpg": 3.4
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Kareem Abdul-Jabbar",
+          "bref_id": "abdulka01",
+          "original_team": "LAL",
+          "franchise_team": "LAL",
+          "share": 0.64,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 82,
+            "dws": 5.3,
+            "all_def_team": 1,
+            "rpg": 10.8,
+            "spg": 1,
+            "bpg": 3.4
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Bobby Jones",
+          "bref_id": "jonesbo01",
+          "original_team": "PHI",
+          "franchise_team": "PHI",
+          "share": 0.44,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 81,
+            "dws": 3.8,
+            "all_def_team": 1,
+            "rpg": 5.6,
+            "spg": 1.3,
+            "bpg": 1.5
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Dan Roundfield",
+          "bref_id": "roundda01",
+          "original_team": "ATL",
+          "franchise_team": "ATL",
+          "share": 0.3,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 81,
+            "dws": 5.1,
+            "all_def_team": 1,
+            "rpg": 10.3,
+            "spg": 1.2,
+            "bpg": 1.7
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Dennis Johnson",
+          "bref_id": "johnsde01",
+          "original_team": "SEA",
+          "franchise_team": "OKC",
+          "share": 0.2,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 81,
+            "dws": 4.4,
+            "all_def_team": 1,
+            "rpg": 5.1,
+            "spg": 1.8,
+            "bpg": 1
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Michael Ray Richardson",
+          "bref_id": "richami01",
+          "original_team": "NYK",
+          "franchise_team": "NYK",
+          "share": 0.14,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 82,
+            "dws": 3.7,
+            "all_def_team": null,
+            "rpg": 6.6,
+            "spg": 3.2,
+            "bpg": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "season": "1980-81",
+      "era": "80's",
+      "winner": {
+        "player": "Dennis Johnson",
+        "bref_id": "johnsde01",
+        "original_team": "PHO",
+        "franchise_team": "PHX",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 79,
+          "dws": 4.4,
+          "all_def_team": 1,
+          "rpg": 4.6,
+          "spg": 1.7,
+          "bpg": 0.8
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Dennis Johnson",
+          "bref_id": "johnsde01",
+          "original_team": "PHO",
+          "franchise_team": "PHX",
+          "share": 0.62,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 79,
+            "dws": 4.4,
+            "all_def_team": 1,
+            "rpg": 4.6,
+            "spg": 1.7,
+            "bpg": 0.8
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Bobby Jones",
+          "bref_id": "jonesbo01",
+          "original_team": "PHI",
+          "franchise_team": "PHI",
+          "share": 0.5,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 81,
+            "dws": 3.9,
+            "all_def_team": 1,
+            "rpg": 5.4,
+            "spg": 1.2,
+            "bpg": 0.9
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Kareem Abdul-Jabbar",
+          "bref_id": "abdulka01",
+          "original_team": "LAL",
+          "franchise_team": "LAL",
+          "share": 0.32,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 80,
+            "dws": 4.6,
+            "all_def_team": 1,
+            "rpg": 10.3,
+            "spg": 0.7,
+            "bpg": 2.9
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Caldwell Jones",
+          "bref_id": "jonesca01",
+          "original_team": "PHI",
+          "franchise_team": "PHI",
+          "share": 0.18,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 81,
+            "dws": 5.4,
+            "all_def_team": 1,
+            "rpg": 10,
+            "spg": 0.7,
+            "bpg": 1.7
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Michael Ray Richardson",
+          "bref_id": "richami01",
+          "original_team": "NYK",
+          "franchise_team": "NYK",
+          "share": 0.12,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 79,
+            "dws": 4.7,
+            "all_def_team": null,
+            "rpg": 6.9,
+            "spg": 2.9,
+            "bpg": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "season": "1981-82",
+      "era": "80's",
+      "winner": {
+        "player": "Bobby Jones",
+        "bref_id": "jonesbo01",
+        "original_team": "PHI",
+        "franchise_team": "PHI",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 76,
+          "dws": 3.4,
+          "all_def_team": 1,
+          "rpg": 5.2,
+          "spg": 1.3,
+          "bpg": 1.5
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Bobby Jones",
+          "bref_id": "jonesbo01",
+          "original_team": "PHI",
+          "franchise_team": "PHI",
+          "share": 0.66,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 76,
+            "dws": 3.4,
+            "all_def_team": 1,
+            "rpg": 5.2,
+            "spg": 1.3,
+            "bpg": 1.5
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Dennis Johnson",
+          "bref_id": "johnsde01",
+          "original_team": "PHO",
+          "franchise_team": "PHX",
+          "share": 0.44,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 80,
+            "dws": 4,
+            "all_def_team": 1,
+            "rpg": 5.1,
+            "spg": 1.3,
+            "bpg": 0.7
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Caldwell Jones",
+          "bref_id": "jonesca01",
+          "original_team": "PHI",
+          "franchise_team": "PHI",
+          "share": 0.28,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 81,
+            "dws": 4.1,
+            "all_def_team": 1,
+            "rpg": 8.7,
+            "spg": 0.5,
+            "bpg": 1.8
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Dan Roundfield",
+          "bref_id": "roundda01",
+          "original_team": "ATL",
+          "franchise_team": "ATL",
+          "share": 0.2,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 61,
+            "dws": 4.1,
+            "all_def_team": 1,
+            "rpg": 11.8,
+            "spg": 1,
+            "bpg": 1.5
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Michael Cooper",
+          "bref_id": "coopemi01",
+          "original_team": "LAL",
+          "franchise_team": "LAL",
+          "share": 0.16,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 76,
+            "dws": 2.6,
+            "all_def_team": 1,
+            "rpg": 3.5,
+            "spg": 1.6,
+            "bpg": 0.8
+          }
+        }
+      ]
+    }
+  ],
+  "estimated_mvp_pre_1956": [
+    {
+      "season": "1946-47",
+      "era": "40's",
+      "winner": {
+        "player": "Joe Fulks",
+        "bref_id": "fulksjo01",
+        "original_team": "PHW",
+        "franchise_team": "GSW",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 60,
+          "dws": 3.3,
+          "all_def_team": null,
+          "rpg": null,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Joe Fulks",
+          "bref_id": "fulksjo01",
+          "original_team": "PHW",
+          "franchise_team": "GSW",
+          "share": 0.88,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 60,
+            "dws": 3.3,
+            "all_def_team": null,
+            "rpg": null,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Bob Feerick",
+          "bref_id": "feeribo01",
+          "original_team": "WSC",
+          "franchise_team": null,
+          "share": 0.62,
+          "in_dataset": false,
+          "bref_verification": null
+        },
+        {
+          "rank": 3,
+          "player": "Stan Miasek",
+          "bref_id": "miasest01",
+          "original_team": "DTF",
+          "franchise_team": null,
+          "share": 0.4,
+          "in_dataset": true,
+          "bref_verification": null
+        },
+        {
+          "rank": 4,
+          "player": "Bones McKinney",
+          "bref_id": "mckinbo01",
+          "original_team": "WSC",
+          "franchise_team": null,
+          "share": 0.25,
+          "in_dataset": true,
+          "bref_verification": null
+        },
+        {
+          "rank": 5,
+          "player": "Max Zaslofsky",
+          "bref_id": "zasloma01",
+          "original_team": "CHS",
+          "franchise_team": null,
+          "share": 0.2,
+          "in_dataset": true,
+          "bref_verification": null
+        }
+      ]
+    },
+    {
+      "season": "1947-48",
+      "era": "40's",
+      "winner": {
+        "player": "Max Zaslofsky",
+        "bref_id": "zasloma01",
+        "original_team": "CHS",
+        "franchise_team": null,
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": null
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Max Zaslofsky",
+          "bref_id": "zasloma01",
+          "original_team": "CHS",
+          "franchise_team": null,
+          "share": 0.78,
+          "in_dataset": true,
+          "bref_verification": null
+        },
+        {
+          "rank": 2,
+          "player": "Joe Fulks",
+          "bref_id": "fulksjo01",
+          "original_team": "PHW",
+          "franchise_team": "GSW",
+          "share": 0.72,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 43,
+            "dws": 3.8,
+            "all_def_team": null,
+            "rpg": null,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Bob Feerick",
+          "bref_id": "feeribo01",
+          "original_team": "WSC",
+          "franchise_team": null,
+          "share": 0.42,
+          "in_dataset": false,
+          "bref_verification": null
+        },
+        {
+          "rank": 4,
+          "player": "Ed Sadowski",
+          "bref_id": "sadowed01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.25,
+          "in_dataset": false,
+          "bref_verification": {
+            "gp": 47,
+            "dws": 0.5,
+            "all_def_team": null,
+            "rpg": null,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Buddy Jeannette",
+          "bref_id": "jeannbu01",
+          "original_team": "BLB",
+          "franchise_team": null,
+          "share": 0.2,
+          "in_dataset": false,
+          "bref_verification": null
+        }
+      ]
+    },
+    {
+      "season": "1948-49",
+      "era": "40's",
+      "winner": {
+        "player": "George Mikan",
+        "bref_id": "mikange01",
+        "original_team": "MNL",
+        "franchise_team": "LAL",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 60,
+          "dws": 3.2,
+          "all_def_team": null,
+          "rpg": null,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "George Mikan",
+          "bref_id": "mikange01",
+          "original_team": "MNL",
+          "franchise_team": "LAL",
+          "share": 0.96,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 60,
+            "dws": 3.2,
+            "all_def_team": null,
+            "rpg": null,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Joe Fulks",
+          "bref_id": "fulksjo01",
+          "original_team": "PHW",
+          "franchise_team": "GSW",
+          "share": 0.56,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 60,
+            "dws": 3.4,
+            "all_def_team": null,
+            "rpg": null,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Bob Davies",
+          "bref_id": "daviebo01",
+          "original_team": "ROC",
+          "franchise_team": "SAC",
+          "share": 0.42,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 60,
+            "dws": 1.5,
+            "all_def_team": null,
+            "rpg": null,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Max Zaslofsky",
+          "bref_id": "zasloma01",
+          "original_team": "CHS",
+          "franchise_team": null,
+          "share": 0.24,
+          "in_dataset": true,
+          "bref_verification": null
+        },
+        {
+          "rank": 5,
+          "player": "Arnie Risen",
+          "bref_id": "risenar01",
+          "original_team": "ROC",
+          "franchise_team": "SAC",
+          "share": 0.18,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 60,
+            "dws": 1.2,
+            "all_def_team": null,
+            "rpg": null,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1949-50",
+      "era": "50's",
+      "winner": {
+        "player": "George Mikan",
+        "bref_id": "mikange01",
+        "original_team": "MNL",
+        "franchise_team": "LAL",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 68,
+          "dws": 5.8,
+          "all_def_team": null,
+          "rpg": null,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "George Mikan",
+          "bref_id": "mikange01",
+          "original_team": "MNL",
+          "franchise_team": "LAL",
+          "share": 0.95,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 68,
+            "dws": 5.8,
+            "all_def_team": null,
+            "rpg": null,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Alex Groza",
+          "bref_id": "grozaal01",
+          "original_team": "INO",
+          "franchise_team": null,
+          "share": 0.6,
+          "in_dataset": false,
+          "bref_verification": null
+        },
+        {
+          "rank": 3,
+          "player": "Bob Davies",
+          "bref_id": "daviebo01",
+          "original_team": "ROC",
+          "franchise_team": "SAC",
+          "share": 0.38,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 64,
+            "dws": 2.9,
+            "all_def_team": null,
+            "rpg": null,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Dolph Schayes",
+          "bref_id": "schaydo01",
+          "original_team": "SYR",
+          "franchise_team": "PHI",
+          "share": 0.28,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 64,
+            "dws": 4,
+            "all_def_team": null,
+            "rpg": null,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Max Zaslofsky",
+          "bref_id": "zasloma01",
+          "original_team": "CHS",
+          "franchise_team": null,
+          "share": 0.16,
+          "in_dataset": true,
+          "bref_verification": null
+        }
+      ]
+    },
+    {
+      "season": "1950-51",
+      "era": "50's",
+      "winner": {
+        "player": "George Mikan",
+        "bref_id": "mikange01",
+        "original_team": "MNL",
+        "franchise_team": "LAL",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 68,
+          "dws": 7.4,
+          "all_def_team": null,
+          "rpg": 14.1,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "George Mikan",
+          "bref_id": "mikange01",
+          "original_team": "MNL",
+          "franchise_team": "LAL",
+          "share": 0.98,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 68,
+            "dws": 7.4,
+            "all_def_team": null,
+            "rpg": 14.1,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Alex Groza",
+          "bref_id": "grozaal01",
+          "original_team": "INO",
+          "franchise_team": null,
+          "share": 0.58,
+          "in_dataset": false,
+          "bref_verification": null
+        },
+        {
+          "rank": 3,
+          "player": "Ed Macauley",
+          "bref_id": "macaued01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.36,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 68,
+            "dws": 1.8,
+            "all_def_team": null,
+            "rpg": 9.1,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Dolph Schayes",
+          "bref_id": "schaydo01",
+          "original_team": "SYR",
+          "franchise_team": "PHI",
+          "share": 0.28,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 66,
+            "dws": 3.8,
+            "all_def_team": null,
+            "rpg": 16.4,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Bob Davies",
+          "bref_id": "daviebo01",
+          "original_team": "ROC",
+          "franchise_team": "SAC",
+          "share": 0.18,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 63,
+            "dws": 1.6,
+            "all_def_team": null,
+            "rpg": 3.1,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1951-52",
+      "era": "50's",
+      "winner": {
+        "player": "Paul Arizin",
+        "bref_id": "arizipa01",
+        "original_team": "PHW",
+        "franchise_team": "GSW",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 66,
+          "dws": 1.2,
+          "all_def_team": null,
+          "rpg": 11.3,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Paul Arizin",
+          "bref_id": "arizipa01",
+          "original_team": "PHW",
+          "franchise_team": "GSW",
+          "share": 0.8,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 66,
+            "dws": 1.2,
+            "all_def_team": null,
+            "rpg": 11.3,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "George Mikan",
+          "bref_id": "mikange01",
+          "original_team": "MNL",
+          "franchise_team": "LAL",
+          "share": 0.74,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 64,
+            "dws": 8,
+            "all_def_team": null,
+            "rpg": 13.5,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Bob Cousy",
+          "bref_id": "cousybo01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.38,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 66,
+            "dws": 2.8,
+            "all_def_team": null,
+            "rpg": 6.4,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Ed Macauley",
+          "bref_id": "macaued01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.26,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 66,
+            "dws": 2.6,
+            "all_def_team": null,
+            "rpg": 8,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Dolph Schayes",
+          "bref_id": "schaydo01",
+          "original_team": "SYR",
+          "franchise_team": "PHI",
+          "share": 0.2,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 63,
+            "dws": 4,
+            "all_def_team": null,
+            "rpg": 12.3,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1952-53",
+      "era": "50's",
+      "winner": {
+        "player": "George Mikan",
+        "bref_id": "mikange01",
+        "original_team": "MNL",
+        "franchise_team": "LAL",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 70,
+          "dws": 6.9,
+          "all_def_team": null,
+          "rpg": 14.4,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "George Mikan",
+          "bref_id": "mikange01",
+          "original_team": "MNL",
+          "franchise_team": "LAL",
+          "share": 0.86,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 70,
+            "dws": 6.9,
+            "all_def_team": null,
+            "rpg": 14.4,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Neil Johnston",
+          "bref_id": "johnsne01",
+          "original_team": "PHW",
+          "franchise_team": "GSW",
+          "share": 0.64,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 70,
+            "dws": 2.3,
+            "all_def_team": null,
+            "rpg": 13.9,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Bob Cousy",
+          "bref_id": "cousybo01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.42,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 71,
+            "dws": 2.5,
+            "all_def_team": null,
+            "rpg": 6.3,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Dolph Schayes",
+          "bref_id": "schaydo01",
+          "original_team": "SYR",
+          "franchise_team": "PHI",
+          "share": 0.26,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 71,
+            "dws": 5.1,
+            "all_def_team": null,
+            "rpg": 13,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Ed Macauley",
+          "bref_id": "macaued01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.2,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 69,
+            "dws": 2.3,
+            "all_def_team": null,
+            "rpg": 9.1,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1953-54",
+      "era": "50's",
+      "winner": {
+        "player": "George Mikan",
+        "bref_id": "mikange01",
+        "original_team": "MNL",
+        "franchise_team": "LAL",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 72,
+          "dws": 6.6,
+          "all_def_team": null,
+          "rpg": 14.3,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "George Mikan",
+          "bref_id": "mikange01",
+          "original_team": "MNL",
+          "franchise_team": "LAL",
+          "share": 0.76,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 6.6,
+            "all_def_team": null,
+            "rpg": 14.3,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Neil Johnston",
+          "bref_id": "johnsne01",
+          "original_team": "PHW",
+          "franchise_team": "GSW",
+          "share": 0.7,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 3,
+            "all_def_team": null,
+            "rpg": 11.1,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Bob Cousy",
+          "bref_id": "cousybo01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.44,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 1.6,
+            "all_def_team": null,
+            "rpg": 5.5,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Dolph Schayes",
+          "bref_id": "schaydo01",
+          "original_team": "SYR",
+          "franchise_team": "PHI",
+          "share": 0.28,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 6.3,
+            "all_def_team": null,
+            "rpg": 12.1,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Harry Gallatin",
+          "bref_id": "gallaha01",
+          "original_team": "NYK",
+          "franchise_team": "NYK",
+          "share": 0.18,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 2.8,
+            "all_def_team": null,
+            "rpg": 15.3,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    },
+    {
+      "season": "1954-55",
+      "era": "50's",
+      "winner": {
+        "player": "Dolph Schayes",
+        "bref_id": "schaydo01",
+        "original_team": "SYR",
+        "franchise_team": "PHI",
+        "in_dataset": true,
+        "status": "matched",
+        "bref_verification": {
+          "gp": 72,
+          "dws": 5.7,
+          "all_def_team": null,
+          "rpg": 12.3,
+          "spg": null,
+          "bpg": null
+        }
+      },
+      "top_5_shares": [
+        {
+          "rank": 1,
+          "player": "Dolph Schayes",
+          "bref_id": "schaydo01",
+          "original_team": "SYR",
+          "franchise_team": "PHI",
+          "share": 0.76,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 5.7,
+            "all_def_team": null,
+            "rpg": 12.3,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 2,
+          "player": "Neil Johnston",
+          "bref_id": "johnsne01",
+          "original_team": "PHW",
+          "franchise_team": "GSW",
+          "share": 0.72,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 3.9,
+            "all_def_team": null,
+            "rpg": 15.1,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 3,
+          "player": "Bob Cousy",
+          "bref_id": "cousybo01",
+          "original_team": "BOS",
+          "franchise_team": "BOS",
+          "share": 0.42,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 71,
+            "dws": 1.5,
+            "all_def_team": null,
+            "rpg": 6,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 4,
+          "player": "Paul Arizin",
+          "bref_id": "arizipa01",
+          "original_team": "PHW",
+          "franchise_team": "GSW",
+          "share": 0.26,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 2.9,
+            "all_def_team": null,
+            "rpg": 9.4,
+            "spg": null,
+            "bpg": null
+          }
+        },
+        {
+          "rank": 5,
+          "player": "Bob Pettit",
+          "bref_id": "pettibo01",
+          "original_team": "MLH",
+          "franchise_team": "ATL",
+          "share": 0.22,
+          "in_dataset": true,
+          "bref_verification": {
+            "gp": 72,
+            "dws": 4.6,
+            "all_def_team": null,
+            "rpg": 13.8,
+            "spg": null,
+            "bpg": null
+          }
+        }
+      ]
+    }
+  ],
+  "leaderboards_top_15": {
+    "mvp_shares": [
+      {
+        "rank": 1,
+        "player": "LeBron James",
+        "bref_id": "jamesle01",
+        "value": 8.831
+      },
+      {
+        "rank": 2,
+        "player": "Michael Jordan",
+        "bref_id": "jordami01",
+        "value": 8.115
+      },
+      {
+        "rank": 3,
+        "player": "Kareem Abdul-Jabbar",
+        "bref_id": "abdulka01",
+        "value": 6.106
+      },
+      {
+        "rank": 4,
+        "player": "Larry Bird",
+        "bref_id": "birdla01",
+        "value": 5.612
+      },
+      {
+        "rank": 5,
+        "player": "Magic Johnson",
+        "bref_id": "johnsma02",
+        "value": 5.104
+      },
+      {
+        "rank": 6,
+        "player": "Nikola Jokić",
+        "bref_id": "jokicni01",
+        "value": 5.095
+      },
+      {
+        "rank": 7,
+        "player": "Bill Russell",
+        "bref_id": "russebi01",
+        "value": 4.844
+      },
+      {
+        "rank": 8,
+        "player": "Wilt Chamberlain",
+        "bref_id": "chambwi01",
+        "value": 4.42
+      },
+      {
+        "rank": 9,
+        "player": "Shaquille O'Neal",
+        "bref_id": "onealsh01",
+        "value": 4.38
+      },
+      {
+        "rank": 10,
+        "player": "Karl Malone",
+        "bref_id": "malonka01",
+        "value": 4.296
+      },
+      {
+        "rank": 11,
+        "player": "Tim Duncan",
+        "bref_id": "duncati01",
+        "value": 4.278
+      },
+      {
+        "rank": 12,
+        "player": "Kobe Bryant",
+        "bref_id": "bryanko01",
+        "value": 4.202
+      },
+      {
+        "rank": 13,
+        "player": "Giannis Antetokounmpo",
+        "bref_id": "antetgi01",
+        "value": 4.175
+      },
+      {
+        "rank": 14,
+        "player": "James Harden",
+        "bref_id": "hardeja01",
+        "value": 3.657
+      },
+      {
+        "rank": 15,
+        "player": "Kevin Durant",
+        "bref_id": "duranke01",
+        "value": 3.211
+      }
+    ],
+    "aba_mvp_shares": [
+      {
+        "rank": 1,
+        "player": "Mel Daniels",
+        "bref_id": "danieme01",
+        "value": 2.794
+      },
+      {
+        "rank": 2,
+        "player": "Julius Erving",
+        "bref_id": "ervinju01",
+        "value": 2.144
+      },
+      {
+        "rank": 3,
+        "player": "Connie Hawkins",
+        "bref_id": "hawkico01",
+        "value": 1.778
+      },
+      {
+        "rank": 4,
+        "player": "Larry Jones",
+        "bref_id": "jonesla01",
+        "value": 1.296
+      },
+      {
+        "rank": 5,
+        "player": "Rick Barry",
+        "bref_id": "barryri01",
+        "value": 1.232
+      },
+      {
+        "rank": 6,
+        "player": "Doug Moe",
+        "bref_id": "moedo01",
+        "value": 1.006
+      },
+      {
+        "rank": 7,
+        "player": "Spencer Haywood",
+        "bref_id": "haywosp01",
+        "value": 0.97
+      },
+      {
+        "rank": 8,
+        "player": "Artis Gilmore",
+        "bref_id": "gilmoar01",
+        "value": 0.851
+      },
+      {
+        "rank": 9,
+        "player": "Roger Brown",
+        "bref_id": "brownro01",
+        "value": 0.778
+      },
+      {
+        "rank": 10,
+        "player": "Zelmo Beaty",
+        "bref_id": "beatyze01",
+        "value": 0.767
+      },
+      {
+        "rank": 11,
+        "player": "Billy Cunningham",
+        "bref_id": "cunnibi01",
+        "value": 0.759
+      },
+      {
+        "rank": 12,
+        "player": "Jimmy Jones",
+        "bref_id": "jonesji01",
+        "value": 0.608
+      },
+      {
+        "rank": 13,
+        "player": "Charlie Scott",
+        "bref_id": "scottch01",
+        "value": 0.582
+      },
+      {
+        "rank": 14,
+        "player": "Dan Issel",
+        "bref_id": "isselda01",
+        "value": 0.572
+      },
+      {
+        "rank": 15,
+        "player": "Willie Somerset",
+        "bref_id": "somerwi01",
+        "value": 0.455
+      }
+    ],
+    "dpoy_shares": [
+      {
+        "rank": 1,
+        "player": "Rudy Gobert",
+        "bref_id": "goberru01",
+        "value": 4.887
+      },
+      {
+        "rank": 2,
+        "player": "Ben Wallace",
+        "bref_id": "wallabe01",
+        "value": 3.746
+      },
+      {
+        "rank": 3,
+        "player": "Dwight Howard",
+        "bref_id": "howardw01",
+        "value": 3.242
+      },
+      {
+        "rank": 4,
+        "player": "Draymond Green",
+        "bref_id": "greendr01",
+        "value": 2.593
+      },
+      {
+        "rank": 5,
+        "player": "Dikembe Mutombo",
+        "bref_id": "mutomdi01",
+        "value": 2.146
+      },
+      {
+        "rank": 6,
+        "player": "Dennis Rodman",
+        "bref_id": "rodmade01",
+        "value": 2.038
+      },
+      {
+        "rank": 7,
+        "player": "Hakeem Olajuwon",
+        "bref_id": "olajuha01",
+        "value": 1.969
+      },
+      {
+        "rank": 8,
+        "player": "Kawhi Leonard",
+        "bref_id": "leonaka01",
+        "value": 1.758
+      },
+      {
+        "rank": 9,
+        "player": "Kevin Garnett",
+        "bref_id": "garneke01",
+        "value": 1.637
+      },
+      {
+        "rank": 10,
+        "player": "Giannis Antetokounmpo",
+        "bref_id": "antetgi01",
+        "value": 1.608
+      },
+      {
+        "rank": 11,
+        "player": "Bruce Bowen",
+        "bref_id": "bowenbr01",
+        "value": 1.514
+      },
+      {
+        "rank": 12,
+        "player": "Victor Wembanyama",
+        "bref_id": "wembavi01",
+        "value": 1.495
+      },
+      {
+        "rank": 13,
+        "player": "Alonzo Mourning",
+        "bref_id": "mournal01",
+        "value": 1.334
+      },
+      {
+        "rank": 14,
+        "player": "David Robinson",
+        "bref_id": "robinda01",
+        "value": 1.331
+      },
+      {
+        "rank": 15,
+        "player": "Marcus Camby",
+        "bref_id": "cambyma01",
+        "value": 1.331
+      }
+    ],
+    "estimated_dpoy_count": [
+      {
+        "rank": 1,
+        "player": "Bill Russell",
+        "bref_id": "russebi01",
+        "value": 12
+      },
+      {
+        "rank": 2,
+        "player": "George Mikan",
+        "bref_id": "mikange01",
+        "value": 6
+      },
+      {
+        "rank": 3,
+        "player": "Kareem Abdul-Jabbar",
+        "bref_id": "abdulka01",
+        "value": 4
+      },
+      {
+        "rank": 4,
+        "player": "Wilt Chamberlain",
+        "bref_id": "chambwi01",
+        "value": 3
+      },
+      {
+        "rank": 5,
+        "player": "Walt Frazier",
+        "bref_id": "fraziwa01",
+        "value": 2
+      },
+      {
+        "rank": 6,
+        "player": "Bill Walton",
+        "bref_id": "waltobi01",
+        "value": 2
+      },
+      {
+        "rank": 7,
+        "player": "Dolph Schayes",
+        "bref_id": "schaydo01",
+        "value": 1
+      },
+      {
+        "rank": 8,
+        "player": "Dennis Johnson",
+        "bref_id": "johnsde01",
+        "value": 1
+      },
+      {
+        "rank": 9,
+        "player": "Dave Cowens",
+        "bref_id": "cowenda01",
+        "value": 1
+      },
+      {
+        "rank": 10,
+        "player": "Bobby Jones",
+        "bref_id": "jonesbo01",
+        "value": 1
+      },
+      {
+        "rank": 11,
+        "player": "Mel Hutchins",
+        "bref_id": "hutchme01",
+        "value": 1
+      }
+    ],
+    "estimated_dpoy_shares": [
+      {
+        "rank": 1,
+        "player": "Bill Russell",
+        "bref_id": "russebi01",
+        "value": 11.18
+      },
+      {
+        "rank": 2,
+        "player": "Wilt Chamberlain",
+        "bref_id": "chambwi01",
+        "value": 5.38
+      },
+      {
+        "rank": 3,
+        "player": "George Mikan",
+        "bref_id": "mikange01",
+        "value": 4.9
+      },
+      {
+        "rank": 4,
+        "player": "Kareem Abdul-Jabbar",
+        "bref_id": "abdulka01",
+        "value": 4.2
+      },
+      {
+        "rank": 5,
+        "player": "Dolph Schayes",
+        "bref_id": "schaydo01",
+        "value": 3.62
+      },
+      {
+        "rank": 6,
+        "player": "Bobby Jones",
+        "bref_id": "jonesbo01",
+        "value": 3.08
+      },
+      {
+        "rank": 7,
+        "player": "Nate Thurmond",
+        "bref_id": "thurmna01",
+        "value": 2.64
+      },
+      {
+        "rank": 8,
+        "player": "Walt Frazier",
+        "bref_id": "fraziwa01",
+        "value": 2.3
+      },
+      {
+        "rank": 9,
+        "player": "Dave DeBusschere",
+        "bref_id": "debusda01",
+        "value": 1.82
+      },
+      {
+        "rank": 10,
+        "player": "Dennis Johnson",
+        "bref_id": "johnsde01",
+        "value": 1.58
+      },
+      {
+        "rank": 11,
+        "player": "Slater Martin",
+        "bref_id": "martisl01",
+        "value": 1.56
+      },
+      {
+        "rank": 12,
+        "player": "Bill Walton",
+        "bref_id": "waltobi01",
+        "value": 1.48
+      },
+      {
+        "rank": 13,
+        "player": "Maurice Stokes",
+        "bref_id": "stokema01",
+        "value": 1.2
+      },
+      {
+        "rank": 14,
+        "player": "Jerry West",
+        "bref_id": "westje01",
+        "value": 1.12
+      },
+      {
+        "rank": 15,
+        "player": "Mel Hutchins",
+        "bref_id": "hutchme01",
+        "value": 1.08
+      }
+    ],
+    "estimated_mvp_count": [
+      {
+        "rank": 1,
+        "player": "George Mikan",
+        "bref_id": "mikange01",
+        "value": 5
+      },
+      {
+        "rank": 2,
+        "player": "Dolph Schayes",
+        "bref_id": "schaydo01",
+        "value": 1
+      },
+      {
+        "rank": 3,
+        "player": "Paul Arizin",
+        "bref_id": "arizipa01",
+        "value": 1
+      },
+      {
+        "rank": 4,
+        "player": "Joe Fulks",
+        "bref_id": "fulksjo01",
+        "value": 1
+      },
+      {
+        "rank": 5,
+        "player": "Max Zaslofsky",
+        "bref_id": "zasloma01",
+        "value": 1
+      }
+    ],
+    "estimated_mvp_shares": [
+      {
+        "rank": 1,
+        "player": "George Mikan",
+        "bref_id": "mikange01",
+        "value": 5.25
+      },
+      {
+        "rank": 2,
+        "player": "Joe Fulks",
+        "bref_id": "fulksjo01",
+        "value": 2.16
+      },
+      {
+        "rank": 3,
+        "player": "Dolph Schayes",
+        "bref_id": "schaydo01",
+        "value": 2.06
+      },
+      {
+        "rank": 4,
+        "player": "Neil Johnston",
+        "bref_id": "johnsne01",
+        "value": 2.06
+      },
+      {
+        "rank": 5,
+        "player": "Bob Cousy",
+        "bref_id": "cousybo01",
+        "value": 1.66
+      },
+      {
+        "rank": 6,
+        "player": "Max Zaslofsky",
+        "bref_id": "zasloma01",
+        "value": 1.38
+      },
+      {
+        "rank": 7,
+        "player": "Paul Arizin",
+        "bref_id": "arizipa01",
+        "value": 1.06
+      },
+      {
+        "rank": 8,
+        "player": "Bob Davies",
+        "bref_id": "daviebo01",
+        "value": 0.98
+      },
+      {
+        "rank": 9,
+        "player": "Ed Macauley",
+        "bref_id": "macaued01",
+        "value": 0.82
+      },
+      {
+        "rank": 10,
+        "player": "Stan Miasek",
+        "bref_id": "miasest01",
+        "value": 0.4
+      },
+      {
+        "rank": 11,
+        "player": "Bones McKinney",
+        "bref_id": "mckinbo01",
+        "value": 0.25
+      },
+      {
+        "rank": 12,
+        "player": "Bob Pettit",
+        "bref_id": "pettibo01",
+        "value": 0.22
+      },
+      {
+        "rank": 13,
+        "player": "Harry Gallatin",
+        "bref_id": "gallaha01",
+        "value": 0.18
+      },
+      {
+        "rank": 14,
+        "player": "Arnie Risen",
+        "bref_id": "risenar01",
+        "value": 0.18
+      }
+    ]
+  }
+}

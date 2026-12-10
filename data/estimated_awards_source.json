@@ -1,0 +1,321 @@
+{
+  "estimated_mvp_pre_1956": [
+    { "season": "1946-47", "winner": "Joe Fulks", "team": "PHW", "shares": [
+      { "player": "Joe Fulks", "team": "PHW", "share": 0.88 },
+      { "player": "Bob Feerick", "team": "WSC", "share": 0.62 },
+      { "player": "Stan Miasek", "team": "DTF", "share": 0.40 },
+      { "player": "Bones McKinney", "team": "WSC", "share": 0.25 },
+      { "player": "Max Zaslofsky", "team": "CHS", "share": 0.20 }
+    ]},
+    { "season": "1947-48", "winner": "Max Zaslofsky", "team": "CHS", "shares": [
+      { "player": "Max Zaslofsky", "team": "CHS", "share": 0.78 },
+      { "player": "Joe Fulks", "team": "PHW", "share": 0.72 },
+      { "player": "Bob Feerick", "team": "WSC", "share": 0.42 },
+      { "player": "Ed Sadowski", "team": "BOS", "share": 0.25 },
+      { "player": "Buddy Jeannette", "team": "BLB", "share": 0.20 }
+    ]},
+    { "season": "1948-49", "winner": "George Mikan", "team": "MNL", "shares": [
+      { "player": "George Mikan", "team": "MNL", "share": 0.96 },
+      { "player": "Joe Fulks", "team": "PHW", "share": 0.56 },
+      { "player": "Bob Davies", "team": "ROC", "share": 0.42 },
+      { "player": "Max Zaslofsky", "team": "CHS", "share": 0.24 },
+      { "player": "Arnie Risen", "team": "ROC", "share": 0.18 }
+    ]},
+    { "season": "1949-50", "winner": "George Mikan", "team": "MNL", "shares": [
+      { "player": "George Mikan", "team": "MNL", "share": 0.95 },
+      { "player": "Alex Groza", "team": "INO", "share": 0.60 },
+      { "player": "Bob Davies", "team": "ROC", "share": 0.38 },
+      { "player": "Dolph Schayes", "team": "SYR", "share": 0.28 },
+      { "player": "Max Zaslofsky", "team": "CHS", "share": 0.16 }
+    ]},
+    { "season": "1950-51", "winner": "George Mikan", "team": "MNL", "shares": [
+      { "player": "George Mikan", "team": "MNL", "share": 0.98 },
+      { "player": "Alex Groza", "team": "INO", "share": 0.58 },
+      { "player": "Ed Macauley", "team": "BOS", "share": 0.36 },
+      { "player": "Dolph Schayes", "team": "SYR", "share": 0.28 },
+      { "player": "Bob Davies", "team": "ROC", "share": 0.18 }
+    ]},
+    { "season": "1951-52", "winner": "Paul Arizin", "team": "PHW", "shares": [
+      { "player": "Paul Arizin", "team": "PHW", "share": 0.80 },
+      { "player": "George Mikan", "team": "MNL", "share": 0.74 },
+      { "player": "Bob Cousy", "team": "BOS", "share": 0.38 },
+      { "player": "Ed Macauley", "team": "BOS", "share": 0.26 },
+      { "player": "Dolph Schayes", "team": "SYR", "share": 0.20 }
+    ]},
+    { "season": "1952-53", "winner": "George Mikan", "team": "MNL", "shares": [
+      { "player": "George Mikan", "team": "MNL", "share": 0.86 },
+      { "player": "Neil Johnston", "team": "PHW", "share": 0.64 },
+      { "player": "Bob Cousy", "team": "BOS", "share": 0.42 },
+      { "player": "Dolph Schayes", "team": "SYR", "share": 0.26 },
+      { "player": "Ed Macauley", "team": "BOS", "share": 0.20 }
+    ]},
+    { "season": "1953-54", "winner": "George Mikan", "team": "MNL", "shares": [
+      { "player": "George Mikan", "team": "MNL", "share": 0.76 },
+      { "player": "Neil Johnston", "team": "PHW", "share": 0.70 },
+      { "player": "Bob Cousy", "team": "BOS", "share": 0.44 },
+      { "player": "Dolph Schayes", "team": "SYR", "share": 0.28 },
+      { "player": "Harry Gallatin", "team": "NYK", "share": 0.18 }
+    ]},
+    { "season": "1954-55", "winner": "Dolph Schayes", "team": "SYR", "shares": [
+      { "player": "Dolph Schayes", "team": "SYR", "share": 0.76 },
+      { "player": "Neil Johnston", "team": "PHW", "share": 0.72 },
+      { "player": "Bob Cousy", "team": "BOS", "share": 0.42 },
+      { "player": "Paul Arizin", "team": "PHW", "share": 0.26 },
+      { "player": "Bob Pettit", "team": "MLH", "share": 0.22 }
+    ]}
+  ],
+  "estimated_dpoy_pre_1983": [
+    { "season": "1946-47", "winner": "Bob Feerick", "team": "WSC", "shares": [
+      { "player": "Bob Feerick", "team": "WSC", "share": 0.62 },
+      { "player": "Bones McKinney", "team": "WSC", "share": 0.42 },
+      { "player": "Chick Halbert", "team": "CHS", "share": 0.30 },
+      { "player": "Stan Miasek", "team": "DTF", "share": 0.20 },
+      { "player": "Connie Simmons", "team": "BOS", "share": 0.14 }
+    ]},
+    { "season": "1947-48", "winner": "Bob Feerick", "team": "WSC", "shares": [
+      { "player": "Bob Feerick", "team": "WSC", "share": 0.58 },
+      { "player": "Buddy Jeannette", "team": "BLB", "share": 0.44 },
+      { "player": "Chick Halbert", "team": "PHW", "share": 0.30 },
+      { "player": "Ed Sadowski", "team": "BOS", "share": 0.22 },
+      { "player": "Howie Dallmar", "team": "PHW", "share": 0.14 }
+    ]},
+    { "season": "1948-49", "winner": "George Mikan", "team": "MNL", "shares": [
+      { "player": "George Mikan", "team": "MNL", "share": 0.82 },
+      { "player": "Jim Pollard", "team": "MNL", "share": 0.34 },
+      { "player": "Arnie Risen", "team": "ROC", "share": 0.28 },
+      { "player": "Bob Feerick", "team": "WSC", "share": 0.18 },
+      { "player": "Bones McKinney", "team": "WSC", "share": 0.10 }
+    ]},
+    { "season": "1949-50", "winner": "George Mikan", "team": "MNL", "shares": [
+      { "player": "George Mikan", "team": "MNL", "share": 0.80 },
+      { "player": "Dolph Schayes", "team": "SYR", "share": 0.36 },
+      { "player": "Vern Mikkelsen", "team": "MNL", "share": 0.26 },
+      { "player": "Jim Pollard", "team": "MNL", "share": 0.18 },
+      { "player": "Arnie Risen", "team": "ROC", "share": 0.12 }
+    ]},
+    { "season": "1950-51", "winner": "George Mikan", "team": "MNL", "shares": [
+      { "player": "George Mikan", "team": "MNL", "share": 0.82 },
+      { "player": "Dolph Schayes", "team": "SYR", "share": 0.38 },
+      { "player": "Arnie Risen", "team": "ROC", "share": 0.24 },
+      { "player": "Harry Gallatin", "team": "NYK", "share": 0.16 },
+      { "player": "Vern Mikkelsen", "team": "MNL", "share": 0.12 }
+    ]},
+    { "season": "1951-52", "winner": "George Mikan", "team": "MNL", "shares": [
+      { "player": "George Mikan", "team": "MNL", "share": 0.84 },
+      { "player": "Vern Mikkelsen", "team": "MNL", "share": 0.32 },
+      { "player": "Dolph Schayes", "team": "SYR", "share": 0.26 },
+      { "player": "Slater Martin", "team": "MNL", "share": 0.18 },
+      { "player": "Harry Gallatin", "team": "NYK", "share": 0.12 }
+    ]},
+    { "season": "1952-53", "winner": "George Mikan", "team": "MNL", "shares": [
+      { "player": "George Mikan", "team": "MNL", "share": 0.84 },
+      { "player": "Dolph Schayes", "team": "SYR", "share": 0.34 },
+      { "player": "Slater Martin", "team": "MNL", "share": 0.24 },
+      { "player": "Vern Mikkelsen", "team": "MNL", "share": 0.18 },
+      { "player": "Harry Gallatin", "team": "NYK", "share": 0.12 }
+    ]},
+    { "season": "1953-54", "winner": "George Mikan", "team": "MNL", "shares": [
+      { "player": "George Mikan", "team": "MNL", "share": 0.78 },
+      { "player": "Dolph Schayes", "team": "SYR", "share": 0.38 },
+      { "player": "Slater Martin", "team": "MNL", "share": 0.24 },
+      { "player": "Harry Gallatin", "team": "NYK", "share": 0.18 },
+      { "player": "Paul Seymour", "team": "SYR", "share": 0.12 }
+    ]},
+    { "season": "1954-55", "winner": "Dolph Schayes", "team": "SYR", "shares": [
+      { "player": "Dolph Schayes", "team": "SYR", "share": 0.68 },
+      { "player": "Mel Hutchins", "team": "FTW", "share": 0.38 },
+      { "player": "Slater Martin", "team": "MNL", "share": 0.28 },
+      { "player": "Larry Foust", "team": "FTW", "share": 0.22 },
+      { "player": "Harry Gallatin", "team": "NYK", "share": 0.14 }
+    ]},
+    { "season": "1955-56", "winner": "Mel Hutchins", "team": "FTW", "shares": [
+      { "player": "Mel Hutchins", "team": "FTW", "share": 0.60 },
+      { "player": "Dolph Schayes", "team": "SYR", "share": 0.44 },
+      { "player": "Maurice Stokes", "team": "ROC", "share": 0.34 },
+      { "player": "Slater Martin", "team": "MNL", "share": 0.20 },
+      { "player": "Tom Gola", "team": "PHW", "share": 0.14 }
+    ]},
+    { "season": "1956-57", "winner": "Bill Russell", "team": "BOS", "shares": [
+      { "player": "Bill Russell", "team": "BOS", "share": 0.72 },
+      { "player": "Maurice Stokes", "team": "ROC", "share": 0.50 },
+      { "player": "Dolph Schayes", "team": "SYR", "share": 0.24 },
+      { "player": "Slater Martin", "team": "STL", "share": 0.16 },
+      { "player": "Mel Hutchins", "team": "FTW", "share": 0.10 }
+    ]},
+    { "season": "1957-58", "winner": "Bill Russell", "team": "BOS", "shares": [
+      { "player": "Bill Russell", "team": "BOS", "share": 0.90 },
+      { "player": "Maurice Stokes", "team": "CIN", "share": 0.36 },
+      { "player": "Dolph Schayes", "team": "SYR", "share": 0.22 },
+      { "player": "Slater Martin", "team": "STL", "share": 0.14 },
+      { "player": "Bob Pettit", "team": "STL", "share": 0.10 }
+    ]},
+    { "season": "1958-59", "winner": "Bill Russell", "team": "BOS", "shares": [
+      { "player": "Bill Russell", "team": "BOS", "share": 0.92 },
+      { "player": "Bob Pettit", "team": "STL", "share": 0.30 },
+      { "player": "Dolph Schayes", "team": "SYR", "share": 0.22 },
+      { "player": "Tom Gola", "team": "PHW", "share": 0.16 },
+      { "player": "Slater Martin", "team": "STL", "share": 0.12 }
+    ]},
+    { "season": "1959-60", "winner": "Bill Russell", "team": "BOS", "shares": [
+      { "player": "Bill Russell", "team": "BOS", "share": 0.90 },
+      { "player": "Wilt Chamberlain", "team": "PHW", "share": 0.42 },
+      { "player": "Bob Pettit", "team": "STL", "share": 0.18 },
+      { "player": "Tom Gola", "team": "PHW", "share": 0.12 },
+      { "player": "Dolph Schayes", "team": "SYR", "share": 0.10 }
+    ]},
+    { "season": "1960-61", "winner": "Bill Russell", "team": "BOS", "shares": [
+      { "player": "Bill Russell", "team": "BOS", "share": 0.92 },
+      { "player": "Wilt Chamberlain", "team": "PHW", "share": 0.40 },
+      { "player": "Tom Gola", "team": "PHW", "share": 0.16 },
+      { "player": "Bob Pettit", "team": "STL", "share": 0.14 },
+      { "player": "Larry Costello", "team": "SYR", "share": 0.10 }
+    ]},
+    { "season": "1961-62", "winner": "Bill Russell", "team": "BOS", "shares": [
+      { "player": "Bill Russell", "team": "BOS", "share": 0.90 },
+      { "player": "Wilt Chamberlain", "team": "PHW", "share": 0.42 },
+      { "player": "Tom Sanders", "team": "BOS", "share": 0.18 },
+      { "player": "Bob Pettit", "team": "STL", "share": 0.14 },
+      { "player": "Jerry West", "team": "LAL", "share": 0.10 }
+    ]},
+    { "season": "1962-63", "winner": "Bill Russell", "team": "BOS", "shares": [
+      { "player": "Bill Russell", "team": "BOS", "share": 0.92 },
+      { "player": "Wilt Chamberlain", "team": "SFW", "share": 0.36 },
+      { "player": "Tom Sanders", "team": "BOS", "share": 0.18 },
+      { "player": "K.C. Jones", "team": "BOS", "share": 0.16 },
+      { "player": "Jerry West", "team": "LAL", "share": 0.12 }
+    ]},
+    { "season": "1963-64", "winner": "Bill Russell", "team": "BOS", "shares": [
+      { "player": "Bill Russell", "team": "BOS", "share": 0.96 },
+      { "player": "Wilt Chamberlain", "team": "SFW", "share": 0.34 },
+      { "player": "K.C. Jones", "team": "BOS", "share": 0.18 },
+      { "player": "Tom Sanders", "team": "BOS", "share": 0.14 },
+      { "player": "Jerry West", "team": "LAL", "share": 0.12 }
+    ]},
+    { "season": "1964-65", "winner": "Bill Russell", "team": "BOS", "shares": [
+      { "player": "Bill Russell", "team": "BOS", "share": 0.94 },
+      { "player": "Nate Thurmond", "team": "SFW", "share": 0.30 },
+      { "player": "Wilt Chamberlain", "team": "PHI", "share": 0.24 },
+      { "player": "K.C. Jones", "team": "BOS", "share": 0.14 },
+      { "player": "Jerry West", "team": "LAL", "share": 0.12 }
+    ]},
+    { "season": "1965-66", "winner": "Bill Russell", "team": "BOS", "shares": [
+      { "player": "Bill Russell", "team": "BOS", "share": 0.88 },
+      { "player": "Wilt Chamberlain", "team": "PHI", "share": 0.38 },
+      { "player": "Nate Thurmond", "team": "SFW", "share": 0.24 },
+      { "player": "K.C. Jones", "team": "BOS", "share": 0.14 },
+      { "player": "Jerry West", "team": "LAL", "share": 0.10 }
+    ]},
+    { "season": "1966-67", "winner": "Bill Russell", "team": "BOS", "shares": [
+      { "player": "Bill Russell", "team": "BOS", "share": 0.78 },
+      { "player": "Wilt Chamberlain", "team": "PHI", "share": 0.56 },
+      { "player": "Nate Thurmond", "team": "SFW", "share": 0.22 },
+      { "player": "Jerry West", "team": "LAL", "share": 0.10 },
+      { "player": "Tom Sanders", "team": "BOS", "share": 0.08 }
+    ]},
+    { "season": "1967-68", "winner": "Wilt Chamberlain", "team": "PHI", "shares": [
+      { "player": "Wilt Chamberlain", "team": "PHI", "share": 0.74 },
+      { "player": "Bill Russell", "team": "BOS", "share": 0.62 },
+      { "player": "Dave DeBusschere", "team": "DET", "share": 0.18 },
+      { "player": "Jerry Sloan", "team": "CHI", "share": 0.12 },
+      { "player": "Zelmo Beaty", "team": "STL", "share": 0.08 }
+    ]},
+    { "season": "1968-69", "winner": "Bill Russell", "team": "BOS", "shares": [
+      { "player": "Bill Russell", "team": "BOS", "share": 0.82 },
+      { "player": "Nate Thurmond", "team": "SFW", "share": 0.44 },
+      { "player": "Dave DeBusschere", "team": "NYK", "share": 0.22 },
+      { "player": "Walt Frazier", "team": "NYK", "share": 0.16 },
+      { "player": "Jerry Sloan", "team": "CHI", "share": 0.10 }
+    ]},
+    { "season": "1969-70", "winner": "Walt Frazier", "team": "NYK", "shares": [
+      { "player": "Walt Frazier", "team": "NYK", "share": 0.62 },
+      { "player": "Willis Reed", "team": "NYK", "share": 0.50 },
+      { "player": "Dave DeBusschere", "team": "NYK", "share": 0.30 },
+      { "player": "Jerry West", "team": "LAL", "share": 0.18 },
+      { "player": "Jerry Sloan", "team": "CHI", "share": 0.12 }
+    ]},
+    { "season": "1970-71", "winner": "Walt Frazier", "team": "NYK", "shares": [
+      { "player": "Walt Frazier", "team": "NYK", "share": 0.66 },
+      { "player": "Dave DeBusschere", "team": "NYK", "share": 0.42 },
+      { "player": "Nate Thurmond", "team": "SFW", "share": 0.32 },
+      { "player": "Kareem Abdul-Jabbar", "team": "MIL", "share": 0.20 },
+      { "player": "Jerry West", "team": "LAL", "share": 0.14 }
+    ]},
+    { "season": "1971-72", "winner": "Wilt Chamberlain", "team": "LAL", "shares": [
+      { "player": "Wilt Chamberlain", "team": "LAL", "share": 0.78 },
+      { "player": "Nate Thurmond", "team": "GSW", "share": 0.36 },
+      { "player": "Walt Frazier", "team": "NYK", "share": 0.28 },
+      { "player": "Dave DeBusschere", "team": "NYK", "share": 0.18 },
+      { "player": "Jerry West", "team": "LAL", "share": 0.14 }
+    ]},
+    { "season": "1972-73", "winner": "Wilt Chamberlain", "team": "LAL", "shares": [
+      { "player": "Wilt Chamberlain", "team": "LAL", "share": 0.74 },
+      { "player": "Nate Thurmond", "team": "GSW", "share": 0.40 },
+      { "player": "Dave DeBusschere", "team": "NYK", "share": 0.26 },
+      { "player": "Walt Frazier", "team": "NYK", "share": 0.20 },
+      { "player": "John Havlicek", "team": "BOS", "share": 0.14 }
+    ]},
+    { "season": "1973-74", "winner": "Kareem Abdul-Jabbar", "team": "MIL", "shares": [
+      { "player": "Kareem Abdul-Jabbar", "team": "MIL", "share": 0.76 },
+      { "player": "Nate Thurmond", "team": "GSW", "share": 0.36 },
+      { "player": "Dave DeBusschere", "team": "NYK", "share": 0.26 },
+      { "player": "Walt Frazier", "team": "NYK", "share": 0.20 },
+      { "player": "Jerry Sloan", "team": "CHI", "share": 0.14 }
+    ]},
+    { "season": "1974-75", "winner": "Kareem Abdul-Jabbar", "team": "MIL", "shares": [
+      { "player": "Kareem Abdul-Jabbar", "team": "MIL", "share": 0.68 },
+      { "player": "Jerry Sloan", "team": "CHI", "share": 0.42 },
+      { "player": "Dave Cowens", "team": "BOS", "share": 0.30 },
+      { "player": "Walt Frazier", "team": "NYK", "share": 0.18 },
+      { "player": "John Havlicek", "team": "BOS", "share": 0.14 }
+    ]},
+    { "season": "1975-76", "winner": "Dave Cowens", "team": "BOS", "shares": [
+      { "player": "Dave Cowens", "team": "BOS", "share": 0.64 },
+      { "player": "Kareem Abdul-Jabbar", "team": "LAL", "share": 0.48 },
+      { "player": "Paul Silas", "team": "BOS", "share": 0.26 },
+      { "player": "Norm Van Lier", "team": "CHI", "share": 0.20 },
+      { "player": "John Havlicek", "team": "BOS", "share": 0.14 }
+    ]},
+    { "season": "1976-77", "winner": "Bill Walton", "team": "POR", "shares": [
+      { "player": "Bill Walton", "team": "POR", "share": 0.72 },
+      { "player": "Bobby Jones", "team": "DEN", "share": 0.52 },
+      { "player": "Kareem Abdul-Jabbar", "team": "LAL", "share": 0.24 },
+      { "player": "Norm Van Lier", "team": "CHI", "share": 0.14 },
+      { "player": "Don Buse", "team": "IND", "share": 0.10 }
+    ]},
+    { "season": "1977-78", "winner": "Bill Walton", "team": "POR", "shares": [
+      { "player": "Bill Walton", "team": "POR", "share": 0.76 },
+      { "player": "Bobby Jones", "team": "DEN", "share": 0.48 },
+      { "player": "Kareem Abdul-Jabbar", "team": "LAL", "share": 0.22 },
+      { "player": "Maurice Lucas", "team": "POR", "share": 0.14 },
+      { "player": "Lionel Hollins", "team": "POR", "share": 0.10 }
+    ]},
+    { "season": "1978-79", "winner": "Kareem Abdul-Jabbar", "team": "LAL", "shares": [
+      { "player": "Kareem Abdul-Jabbar", "team": "LAL", "share": 0.66 },
+      { "player": "Bobby Jones", "team": "PHI", "share": 0.48 },
+      { "player": "Dennis Johnson", "team": "SEA", "share": 0.32 },
+      { "player": "Elvin Hayes", "team": "WSB", "share": 0.14 },
+      { "player": "Don Buse", "team": "PHO", "share": 0.12 }
+    ]},
+    { "season": "1979-80", "winner": "Kareem Abdul-Jabbar", "team": "LAL", "shares": [
+      { "player": "Kareem Abdul-Jabbar", "team": "LAL", "share": 0.64 },
+      { "player": "Bobby Jones", "team": "PHI", "share": 0.44 },
+      { "player": "Dan Roundfield", "team": "ATL", "share": 0.30 },
+      { "player": "Dennis Johnson", "team": "SEA", "share": 0.20 },
+      { "player": "Michael Ray Richardson", "team": "NYK", "share": 0.14 }
+    ]},
+    { "season": "1980-81", "winner": "Dennis Johnson", "team": "PHO", "shares": [
+      { "player": "Dennis Johnson", "team": "PHO", "share": 0.62 },
+      { "player": "Bobby Jones", "team": "PHI", "share": 0.50 },
+      { "player": "Kareem Abdul-Jabbar", "team": "LAL", "share": 0.32 },
+      { "player": "Caldwell Jones", "team": "PHI", "share": 0.18 },
+      { "player": "Michael Ray Richardson", "team": "NYK", "share": 0.12 }
+    ]},
+    { "season": "1981-82", "winner": "Bobby Jones", "team": "PHI", "shares": [
+      { "player": "Bobby Jones", "team": "PHI", "share": 0.66 },
+      { "player": "Dennis Johnson", "team": "PHO", "share": 0.44 },
+      { "player": "Caldwell Jones", "team": "PHI", "share": 0.28 },
+      { "player": "Dan Roundfield", "team": "ATL", "share": 0.20 },
+      { "player": "Michael Cooper", "team": "LAL", "share": 0.16 }
+    ]}
+  ]
+}

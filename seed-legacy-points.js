@@ -2,6 +2,7 @@ const fs = require("fs/promises");
 const path = require("path");
 const { applyBrefPrimaryPositions } = require("./brefPositions");
 const { applyClassicPointsToPlayers } = require("./classicPoints");
+const { updatePlayersClassicPoints } = require("./eraRelativeClassicPoints");
 const { LEGACY_ENGINE_FACTORS, applyLegacyPoints } = require("./legacyPoints");
 const {
   buildStatTitleWinnerLookup,
@@ -14,6 +15,7 @@ const BREF_POSITIONS_PATH = path.join(__dirname, "data", "bref_positions.json");
 const BREF_PER_GAME_CACHE_PATH = path.join(__dirname, "data", "bref_per_game_stats_cache.json");
 const STAT_TITLE_CACHE_PATH = path.join(__dirname, "data", "stat_title_winners.json");
 const THREE_POINT_CONTEST_CACHE_PATH = path.join(__dirname, "data", "three_point_contest_winners.json");
+const LEAGUE_AVERAGES_PATH = path.join(__dirname, "data", "historical_league_averages.json");
 
 async function readJsonIfExists(filePath) {
   try {
@@ -53,8 +55,11 @@ function applyLegacyScoringPipeline(players, options = {}) {
     : normalizedPlayers;
   const teamNormalizedPlayers = positionedPlayers.map(normalizePlayerTeams);
   const classicPlayers = applyClassicPointsToPlayers(teamNormalizedPlayers);
+  const eraAdjustedPlayers = options.leagueAverages
+    ? updatePlayersClassicPoints(classicPlayers, options.leagueAverages).players
+    : classicPlayers;
 
-  return applyLegacyPoints(classicPlayers);
+  return applyLegacyPoints(eraAdjustedPlayers);
 }
 
 async function main() {
@@ -63,12 +68,13 @@ async function main() {
   console.log(`Using legacy engine factors: ${JSON.stringify(LEGACY_ENGINE_FACTORS)}`);
 
   console.time("legacy-points: read");
-  const [players, brefPositions, brefPerGameCache, statTitleCache, threePointContestCache] = await Promise.all([
+  const [players, brefPositions, brefPerGameCache, statTitleCache, threePointContestCache, leagueAverages] = await Promise.all([
     JSON.parse(await fs.readFile(OUTPUT_PATH, "utf8")),
     readJsonIfExists(BREF_POSITIONS_PATH),
     readJsonIfExists(BREF_PER_GAME_CACHE_PATH),
     readJsonIfExists(STAT_TITLE_CACHE_PATH),
     readJsonIfExists(THREE_POINT_CONTEST_CACHE_PATH),
+    readJsonIfExists(LEAGUE_AVERAGES_PATH),
   ]);
   console.timeEnd("legacy-points: read");
 
@@ -76,6 +82,7 @@ async function main() {
   const outputPlayers = applyLegacyScoringPipeline(players, {
     brefPositions,
     brefPerGameCache,
+    leagueAverages,
     statTitleCache,
     threePointContestCache,
   });

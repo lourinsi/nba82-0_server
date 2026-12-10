@@ -3,7 +3,7 @@ const cors = require("cors");
 const path = require("path");
 const { multiplayerRateLimit } = require("./multiplayerRateLimit");
 const { observeDuration, observeMultiplayerEvent } = require("./multiplayerObservability");
-const { ACCOLADE_WEIGHTS, LEGACY_ENGINE_FACTORS } = require("./legacyPoints");
+const { ACCOLADE_WEIGHTS, BASE_ACCOLADE_WEIGHTS, LEGACY_ENGINE_FACTORS } = require("./legacyPoints");
 const {
   resolveTsWeights,
   STINT_SCALING_FACTOR,
@@ -28,8 +28,13 @@ const app = express();
 app.set("trust proxy", process.env.NODE_ENV === "production" ? 1 : false);
 const PORT = Number(process.env.PORT || 4000);
 const LEAGUE_AVERAGES_PATH = path.join(__dirname, "data", "historical_league_averages.json");
-const PLAYER_RESPONSE_CACHE_CONTROL = "public, max-age=600, stale-while-revalidate=86400";
-const CONFIG_RESPONSE_CACHE_CONTROL = "public, max-age=600, stale-while-revalidate=3600";
+const IS_PRODUCTION = process.env.NODE_ENV === "production";
+const PLAYER_RESPONSE_CACHE_CONTROL = IS_PRODUCTION
+  ? "public, max-age=600, stale-while-revalidate=86400"
+  : "no-store";
+const CONFIG_RESPONSE_CACHE_CONTROL = IS_PRODUCTION
+  ? "public, max-age=600, stale-while-revalidate=3600"
+  : "no-store";
 const DEFAULT_FRONTEND_ORIGINS = [
   "https://nba82-0.vercel.app",
   "http://localhost:3000",
@@ -162,6 +167,7 @@ app.get("/api/legacy-engine-config", (_req, res) => {
   res.set("Cache-Control", CONFIG_RESPONSE_CACHE_CONTROL);
   res.json({
     accoladeWeights: ACCOLADE_WEIGHTS,
+    baseAccoladeWeights: BASE_ACCOLADE_WEIGHTS,
     legacyEngineFactors: LEGACY_ENGINE_FACTORS,
   });
 });

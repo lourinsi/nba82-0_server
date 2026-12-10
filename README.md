@@ -80,6 +80,14 @@ NBA Stats stat-title cache
 
 Use `PLAYER_DATA_SOURCE=json` when you want to bypass Postgres during local debugging.
 
+## Accolade Weights (Single Source of Truth)
+
+All accolade weights live in **`accoladeWeights.js`** (`BASE_ACCOLADE_WEIGHTS`):
+
+- `abaAccolades.js` derives `ABA_ACCOLADE_WEIGHTS` from `accoladeWeights.js`.
+- `legacyPoints.js` and `multiplayerGameScoring.js` use `BASE_ACCOLADE_WEIGHTS` directly.
+- `playerRepository.js` runs `applyLegacyPoints(...)` in `normalizePlayersForApi`, so `/api/players` and `GET /api/legacy-engine-config` reflect edits to `accoladeWeights.js` immediately (and `npm.cmd run seed:legacy-points` persists them to `data/players_accolades_bref.json`).
+
 ## Setup
 
 Install dependencies:

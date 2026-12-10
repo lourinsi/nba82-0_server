@@ -1,66 +1,30 @@
+const fs = require("fs/promises");
+const path = require("path");
 require("dotenv").config({ quiet: true, override: true });
 
 const { disconnectPrisma, getPrismaClient } = require("./db");
 const { calculateLegacyPoints } = require("./legacyPoints");
+const {
+  EXPECTED_RETRO_FINALS_MVP_TOTALS,
+  PLAYER_MATCHERS,
+  RETRO_FINALS_MVPS,
+  RETRO_FINALS_MVP_DESCRIPTION,
+  RETRO_FINALS_MVP_FIELD,
+  calculateRetroFinalsMvpTotals,
+  canonicalRetroFinalsMvpAwardRow,
+  isRetroFinalsMvpAwardRow,
+  validateRetroFinalsMvpSource,
+} = require("./retroFinalsMvps");
+const { applyLegacyScoringPipeline } = require("./seed-legacy-points");
 const { seasonEra } = require("./seasonEras");
 const { normalizeTeamCodeForSeason } = require("./teamFranchises");
 
-const RETRO_FINALS_MVP_FIELD = "estimated_finals_mvp_count";
-const RETRO_FINALS_MVP_DESCRIPTION = "Estimated pre-1969 Finals MVP";
-
-const RETRO_FINALS_MVPS = [
-  { year: 1947, season: "1946-47", player: "Joe Fulks", team: "PHW", award: RETRO_FINALS_MVP_FIELD },
-  { year: 1948, season: "1947-48", player: "Kleggie Hermsen", team: "BLB", award: RETRO_FINALS_MVP_FIELD },
-  { year: 1949, season: "1948-49", player: "George Mikan", team: "MNL", award: RETRO_FINALS_MVP_FIELD },
-  { year: 1950, season: "1949-50", player: "George Mikan", team: "MNL", award: RETRO_FINALS_MVP_FIELD },
-  { year: 1951, season: "1950-51", player: "Arnie Risen", team: "ROC", award: RETRO_FINALS_MVP_FIELD },
-  { year: 1952, season: "1951-52", player: "George Mikan", team: "MNL", award: RETRO_FINALS_MVP_FIELD },
-  { year: 1953, season: "1952-53", player: "George Mikan", team: "MNL", award: RETRO_FINALS_MVP_FIELD },
-  { year: 1954, season: "1953-54", player: "George Mikan", team: "MNL", award: RETRO_FINALS_MVP_FIELD },
-  { year: 1955, season: "1954-55", player: "Dolph Schayes", team: "SYR", award: RETRO_FINALS_MVP_FIELD },
-  { year: 1956, season: "1955-56", player: "Paul Arizin", team: "PHW", award: RETRO_FINALS_MVP_FIELD },
-  { year: 1957, season: "1956-57", player: "Tom Heinsohn", team: "BOS", award: RETRO_FINALS_MVP_FIELD },
-  { year: 1958, season: "1957-58", player: "Bob Pettit", team: "STL", award: RETRO_FINALS_MVP_FIELD },
-  { year: 1959, season: "1958-59", player: "Bill Russell", team: "BOS", award: RETRO_FINALS_MVP_FIELD },
-  { year: 1960, season: "1959-60", player: "Bill Russell", team: "BOS", award: RETRO_FINALS_MVP_FIELD },
-  { year: 1961, season: "1960-61", player: "Bill Russell", team: "BOS", award: RETRO_FINALS_MVP_FIELD },
-  { year: 1962, season: "1961-62", player: "Bill Russell", team: "BOS", award: RETRO_FINALS_MVP_FIELD },
-  { year: 1963, season: "1962-63", player: "Bill Russell", team: "BOS", award: RETRO_FINALS_MVP_FIELD },
-  { year: 1964, season: "1963-64", player: "Bill Russell", team: "BOS", award: RETRO_FINALS_MVP_FIELD },
-  { year: 1965, season: "1964-65", player: "Sam Jones", team: "BOS", award: RETRO_FINALS_MVP_FIELD },
-  { year: 1966, season: "1965-66", player: "John Havlicek", team: "BOS", award: RETRO_FINALS_MVP_FIELD },
-  { year: 1967, season: "1966-67", player: "Wilt Chamberlain", team: "PHI", award: RETRO_FINALS_MVP_FIELD },
-  { year: 1968, season: "1967-68", player: "John Havlicek", team: "BOS", award: RETRO_FINALS_MVP_FIELD },
-];
-
-const EXPECTED_RETRO_FINALS_MVP_TOTALS = {
-  "Joe Fulks": 1,
-  "Kleggie Hermsen": 1,
-  "George Mikan": 5,
-  "Arnie Risen": 1,
-  "Dolph Schayes": 1,
-  "Paul Arizin": 1,
-  "Tom Heinsohn": 1,
-  "Bob Pettit": 1,
-  "Bill Russell": 6,
-  "Sam Jones": 1,
-  "John Havlicek": 2,
-  "Wilt Chamberlain": 1,
-};
-
-const PLAYER_MATCHERS = {
-  "Joe Fulks": { ids: ["bref:fulksjo01", "nba-76764"], brefId: "fulksjo01", nbaStatsId: 76764 },
-  "George Mikan": { ids: ["bref:mikange01", "nba-600012"], brefId: "mikange01", nbaStatsId: 600012 },
-  "Arnie Risen": { ids: ["bref:risenar01", "nba-77967"], brefId: "risenar01", nbaStatsId: 77967 },
-  "Dolph Schayes": { ids: ["bref:schaydo01", "nba-78076"], brefId: "schaydo01", nbaStatsId: 78076 },
-  "Paul Arizin": { ids: ["bref:arizipa01", "nba-76056"], brefId: "arizipa01", nbaStatsId: 76056 },
-  "Tom Heinsohn": { ids: ["bref:heinsto01", "nba-76988"], brefId: "heinsto01", nbaStatsId: 76988 },
-  "Bob Pettit": { ids: ["bref:pettibo01", "nba-77847"], brefId: "pettibo01", nbaStatsId: 77847 },
-  "Bill Russell": { ids: ["bref:russebi01", "nba-78049"], brefId: "russebi01", nbaStatsId: 78049 },
-  "Sam Jones": { ids: ["bref:jonessa01", "nba-77196"], brefId: "jonessa01", nbaStatsId: 77196 },
-  "John Havlicek": { ids: ["bref:havlijo01", "nba-76970"], brefId: "havlijo01", nbaStatsId: 76970 },
-  "Wilt Chamberlain": { ids: ["bref:chambwi01", "nba-76375"], brefId: "chambwi01", nbaStatsId: 76375 },
-};
+const DEFAULT_PLAYERS_PATH = path.join(__dirname, "data", "players_accolades_bref.json");
+const BREF_POSITIONS_PATH = path.join(__dirname, "data", "bref_positions.json");
+const BREF_PER_GAME_CACHE_PATH = path.join(__dirname, "data", "bref_per_game_stats_cache.json");
+const STAT_TITLE_CACHE_PATH = path.join(__dirname, "data", "stat_title_winners.json");
+const THREE_POINT_CONTEST_CACHE_PATH = path.join(__dirname, "data", "three_point_contest_winners.json");
+const LEAGUE_AVERAGES_PATH = path.join(__dirname, "data", "historical_league_averages.json");
 
 const PLAYER_SELECT = {
   id: true,
@@ -77,8 +41,13 @@ function parseArgs(argv) {
   const args = {};
 
   for (const arg of argv.slice(2)) {
-    const [key, value] = arg.replace(/^--/, "").split("=");
-    args[key] = value === undefined ? true : value;
+    const [rawKey, ...rawValueParts] = arg.replace(/^--/, "").split("=");
+    const key = rawKey.trim();
+    const value = rawValueParts.length ? rawValueParts.join("=").trim() : true;
+
+    if (key) {
+      args[key] = value;
+    }
   }
 
   return args;
@@ -96,14 +65,28 @@ function jsonArray(value) {
   return Array.isArray(value) ? value : [];
 }
 
-function calculateRetroFinalsMvpTotals(records = RETRO_FINALS_MVPS) {
-  const totals = new Map();
+async function readJsonIfExists(filePath) {
+  try {
+    return JSON.parse(await fs.readFile(filePath, "utf8"));
+  } catch (error) {
+    if (error.code === "ENOENT") {
+      return null;
+    }
 
-  for (const record of records) {
-    totals.set(record.player, (totals.get(record.player) || 0) + 1);
+    throw error;
   }
+}
 
-  return totals;
+async function writeJsonAtomically(filePath, data) {
+  const directory = path.dirname(filePath);
+  const tempPath = path.join(
+    directory,
+    `.${path.basename(filePath)}.${process.pid}.${Date.now()}.tmp`,
+  );
+
+  await fs.mkdir(directory, { recursive: true });
+  await fs.writeFile(tempPath, `${JSON.stringify(data, null, 2)}\n`, "utf8");
+  await fs.rename(tempPath, filePath);
 }
 
 function retroRowsByPlayer(records = RETRO_FINALS_MVPS) {
@@ -118,56 +101,6 @@ function retroRowsByPlayer(records = RETRO_FINALS_MVPS) {
   }
 
   return rowsByPlayer;
-}
-
-function validateRetroFinalsMvpSource() {
-  const totals = calculateRetroFinalsMvpTotals();
-
-  for (const record of RETRO_FINALS_MVPS) {
-    if (record.award !== RETRO_FINALS_MVP_FIELD) {
-      throw new Error(`Unexpected Retro FMVP award key for ${record.player} ${record.season}: ${record.award}`);
-    }
-
-    if (Number(record.year) >= 1969) {
-      throw new Error(`Retro FMVP source includes official-award-era season ${record.season}.`);
-    }
-  }
-
-  for (const [player, expectedTotal] of Object.entries(EXPECTED_RETRO_FINALS_MVP_TOTALS)) {
-    const total = totals.get(player) || 0;
-
-    if (total !== expectedTotal) {
-      throw new Error(`Retro FMVP total mismatch for ${player}: expected ${expectedTotal}, got ${total}.`);
-    }
-  }
-
-  return totals;
-}
-
-function normalizeRetroDescription(value) {
-  return String(value || "")
-    .trim()
-    .replace(/\s+/g, " ")
-    .toLowerCase();
-}
-
-function isRetroFinalsMvpAwardRow(row) {
-  const description = normalizeRetroDescription(row?.description);
-
-  return (
-    (description.includes("estimated") || description.includes("retro")) &&
-    description.includes("finals") &&
-    (description.includes("mvp") || description.includes("most valuable player"))
-  );
-}
-
-function canonicalRetroAwardRow(record) {
-  return {
-    season: record.season,
-    team: record.team,
-    description: RETRO_FINALS_MVP_DESCRIPTION,
-    all_nba_team_number: null,
-  };
 }
 
 function awardRowKey(row) {
@@ -200,7 +133,7 @@ function uniqueAwardRows(rows) {
 function withCanonicalRetroAwardRows(existingRows, retroRecords) {
   return uniqueAwardRows([
     ...jsonArray(existingRows).filter((row) => !isRetroFinalsMvpAwardRow(row)),
-    ...retroRecords.map(canonicalRetroAwardRow),
+    ...retroRecords.map(canonicalRetroFinalsMvpAwardRow).filter(Boolean),
   ]);
 }
 
@@ -370,22 +303,7 @@ function updatePayloadForRetroFinalsMvps(row, retroRecords) {
   };
 }
 
-async function main() {
-  const args = parseArgs(process.argv);
-  const dryRun = flagEnabled(args.dryRun || args["dry-run"]);
-  const verifyOnly = flagEnabled(args.verifyOnly || args["verify-only"]);
-  const totals = validateRetroFinalsMvpSource();
-  const rowsByPlayer = retroRowsByPlayer();
-
-  console.log(`Retro FMVP source validation passed: ${RETRO_FINALS_MVPS.length} awards across ${totals.size} players.`);
-
-  if (verifyOnly) {
-    for (const [player, count] of totals) {
-      console.log(`${player}: ${count}`);
-    }
-    return;
-  }
-
+async function syncRetroFinalsMvpsToDatabase({ dryRun, rowsByPlayer }) {
   const prisma = getPrismaClient({ required: true });
   let updated = 0;
   const skipped = [];
@@ -395,7 +313,7 @@ async function main() {
 
     if (!row) {
       skipped.push(playerName);
-      console.warn(`Skipped ${playerName}: player not found.`);
+      console.warn(`[DB] Skipped ${playerName}: player not found.`);
       continue;
     }
 
@@ -403,7 +321,7 @@ async function main() {
 
     if (unmatchedRecords.length) {
       console.warn(
-        `No matching team-era block for ${row.name}: ${unmatchedRecords
+        `[DB] No matching team-era block for ${row.name}: ${unmatchedRecords
           .map((record) => `${record.season} ${record.team}`)
           .join(", ")}.`,
       );
@@ -417,14 +335,89 @@ async function main() {
     }
 
     updated += 1;
-    console.log(`${dryRun ? "Would seed" : "Seeded"} ${row.name}: ${retroRecords.length} Retro FMVP${retroRecords.length === 1 ? "" : "s"}.`);
+    console.log(`[DB] ${dryRun ? "Would seed" : "Seeded"} ${row.name}: ${retroRecords.length} Retro FMVP${retroRecords.length === 1 ? "" : "s"}.`);
   }
 
   console.log(
     dryRun
-      ? `Seeded Retro FMVPs: ${updated} players matched, ${skipped.length} skipped. Dry run only.`
-      : `Seeded Retro FMVPs: ${updated} players updated, ${skipped.length} skipped.`,
+      ? `[DB] Seeded Retro FMVPs: ${updated} players matched, ${skipped.length} skipped. Dry run only.`
+      : `[DB] Seeded Retro FMVPs: ${updated} players updated, ${skipped.length} skipped.`,
   );
+}
+
+async function main() {
+  const args = parseArgs(process.argv);
+  const dryRun = flagEnabled(args.dryRun || args["dry-run"]);
+  const verifyOnly = flagEnabled(args.verifyOnly || args["verify-only"]);
+  const syncDb = flagEnabled(args.db || args.syncDb || args["sync-db"]);
+  const playersPath = path.resolve(__dirname, args.players || args.file || args.input || DEFAULT_PLAYERS_PATH);
+  const outputPath = path.resolve(__dirname, args.output || playersPath);
+  const totals = validateRetroFinalsMvpSource();
+  const rowsByPlayer = retroRowsByPlayer();
+
+  console.log(`Retro FMVP source validation passed: ${RETRO_FINALS_MVPS.length} awards across ${totals.size} players.`);
+
+  if (verifyOnly) {
+    for (const [player, count] of totals) {
+      console.log(`${player}: ${count}`);
+    }
+    return;
+  }
+
+  const [players, brefPositions, brefPerGameCache, statTitleCache, threePointContestCache, leagueAverages] = await Promise.all([
+    fs.readFile(playersPath, "utf8").then(JSON.parse),
+    readJsonIfExists(BREF_POSITIONS_PATH),
+    readJsonIfExists(BREF_PER_GAME_CACHE_PATH),
+    readJsonIfExists(STAT_TITLE_CACHE_PATH),
+    readJsonIfExists(THREE_POINT_CONTEST_CACHE_PATH),
+    readJsonIfExists(LEAGUE_AVERAGES_PATH),
+  ]);
+
+  if (!Array.isArray(players)) {
+    throw new Error(`${playersPath} must contain a player array.`);
+  }
+
+  const outputPlayers = applyLegacyScoringPipeline(players, {
+    brefPositions,
+    brefPerGameCache,
+    leagueAverages,
+    statTitleCache,
+    threePointContestCache,
+  });
+
+  const matchedPlayers = outputPlayers.filter((player) => Number(player?.accolades?.[RETRO_FINALS_MVP_FIELD] || 0) > 0);
+  const matchedNames = new Set(matchedPlayers.map((player) => player.name));
+  const skippedNames = Array.from(totals.keys()).filter((name) => !matchedNames.has(name));
+  const totalAwards = matchedPlayers.reduce(
+    (sum, player) => sum + Number(player?.accolades?.[RETRO_FINALS_MVP_FIELD] || 0),
+    0,
+  );
+
+  for (const player of matchedPlayers.sort((a, b) => Number(b.accolades[RETRO_FINALS_MVP_FIELD]) - Number(a.accolades[RETRO_FINALS_MVP_FIELD]) || a.name.localeCompare(b.name))) {
+    const count = Number(player.accolades[RETRO_FINALS_MVP_FIELD]);
+    console.log(
+      `${dryRun ? "Would seed" : "Seeded"} ${player.name}: ${count} Retro FMVP${count === 1 ? "" : "s"} (official FMVPs: ${player.accolades.finals_mvp_count || 0}, legacy_points: ${player.legacy_points}).`,
+    );
+  }
+
+  for (const skippedName of skippedNames) {
+    console.warn(`Skipped ${skippedName}: player not present in ${path.basename(playersPath)} (defunct/non-continuity franchise).`);
+  }
+
+  if (dryRun) {
+    console.log(
+      `Dry run enabled; would write ${outputPlayers.length} players (${matchedPlayers.length} players / ${totalAwards} Retro FMVPs, ${skippedNames.length} skipped) to ${outputPath}.`,
+    );
+  } else {
+    await writeJsonAtomically(outputPath, outputPlayers);
+    console.log(
+      `Wrote ${outputPlayers.length} players (${matchedPlayers.length} players / ${totalAwards} Retro FMVPs, ${skippedNames.length} skipped) to ${outputPath}.`,
+    );
+  }
+
+  if (syncDb) {
+    await syncRetroFinalsMvpsToDatabase({ dryRun, rowsByPlayer });
+  }
 }
 
 if (require.main === module) {

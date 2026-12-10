@@ -1,3 +1,4 @@
+const { BASE_ACCOLADE_WEIGHTS } = require("./accoladeWeights");
 const {
   teamTranslationFields,
   translateTeamForSeason,
@@ -21,21 +22,9 @@ const ABA_ACCOLADE_DEFAULTS = {
 
 const ABA_ACCOLADE_KEYS = Object.keys(ABA_ACCOLADE_DEFAULTS);
 
-const ABA_ACCOLADE_WEIGHTS = {
-  aba_mvp_count: 7,
-  aba_playoffs_mvp_count: 5,
-  aba_all_league_1st: 6,
-  aba_all_league_2nd: 4,
-  aba_all_def_1st: 1.75,
-  aba_all_def_2nd: 1.25,
-  aba_all_star_selections: 0.8,
-  aba_all_star_mvp_count: 1,
-  aba_rookie_of_year_count: 1,
-  aba_championship_rings: 2,
-  aba_scoring_titles: 2.5,
-  aba_assist_titles: 2.5,
-  aba_rebound_titles: 1.75,
-};
+const ABA_ACCOLADE_WEIGHTS = Object.fromEntries(
+  ABA_ACCOLADE_KEYS.map((key) => [key, BASE_ACCOLADE_WEIGHTS[key] ?? 0]),
+);
 
 const ABA_ACCOLADE_DESCRIPTIONS = {
   aba_mvp_count: "ABA Most Valuable Player",

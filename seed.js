@@ -253,9 +253,16 @@ async function getWithRetry({ label, request, retries, delayMs, retryStatuses })
 function createEmptyAccolades() {
   return {
     mvp_count: 0,
+    estimated_mvp_count: 0,
+    mvp_shares: 0,
+    estimated_mvp_shares: 0,
+    aba_mvp_shares: 0,
     finals_mvp_count: 0,
     estimated_finals_mvp_count: 0,
     dpoy_count: 0,
+    estimated_dpoy_count: 0,
+    dpoy_shares: 0,
+    estimated_dpoy_shares: 0,
     roy_won: false,
     championship_rings: 0,
     most_improved: 0,

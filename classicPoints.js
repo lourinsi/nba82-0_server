@@ -8,6 +8,21 @@ const {
   ABA_ACCOLADE_DEFAULTS,
   applyAbaAwardToAccolades,
 } = require("./abaAccolades");
+const {
+  OFFICIAL_FINALS_MVP_START_END_YEAR,
+  isRetroFinalsMvpDescription,
+} = require("./retroFinalsMvps");
+const {
+  OFFICIAL_DPOY_START_END_YEAR,
+  OFFICIAL_MVP_START_END_YEAR,
+  isEstimatedDpoyDescription,
+  isEstimatedMvpDescription,
+} = require("./estimatedAwards");
+const {
+  SHARE_ACCOLADE_DEFAULTS,
+  SHARE_ACCOLADE_KEYS,
+  blockShareAccoladesByScopedKeyForPlayer,
+} = require("./awardShares");
 
 const STAT_TITLE_DESCRIPTIONS = {
   scoring_titles: "NBA Scoring Title",
@@ -23,9 +38,12 @@ const THREE_POINT_CONTEST_DESCRIPTION = "NBA All-Star Three-Point Contest Winner
 function createEmptyClassicAccolades() {
   return {
     mvp_count: 0,
+    estimated_mvp_count: 0,
     finals_mvp_count: 0,
     estimated_finals_mvp_count: 0,
     dpoy_count: 0,
+    estimated_dpoy_count: 0,
+    ...SHARE_ACCOLADE_DEFAULTS,
     roy_won: false,
     championship_rings: 0,
     most_improved: 0,
@@ -82,6 +100,8 @@ function isOfficialMvpDescription(description) {
 
   return (
     normalized.includes("nba most valuable player") &&
+    !normalized.includes("estimated") &&
+    !normalized.includes("retro") &&
     !normalized.includes("finals") &&
     !normalized.includes("all-star") &&
     !normalized.includes("cup") &&
@@ -122,13 +142,32 @@ function isNbaFinalsMvpDescription(description) {
 }
 
 function isEstimatedFinalsMvpDescription(description) {
-  const normalized = normalizeText(description);
+  return isRetroFinalsMvpDescription(description);
+}
 
-  return (
-    (normalized.includes("estimated") || normalized.includes("retro")) &&
-    normalized.includes("finals") &&
-    (normalized.includes("mvp") || normalized.includes("most valuable player"))
-  );
+function isPreOfficialFinalsMvpAward(award) {
+  const endYear = seasonEndYear(award?.season);
+  return endYear === null || endYear < OFFICIAL_FINALS_MVP_START_END_YEAR;
+}
+
+function isOfficialFinalsMvpEraAward(award) {
+  const endYear = seasonEndYear(award?.season);
+  return endYear === null || endYear >= OFFICIAL_FINALS_MVP_START_END_YEAR;
+}
+
+function isPreOfficialMvpAward(award) {
+  const endYear = seasonEndYear(award?.season);
+  return endYear === null || endYear < OFFICIAL_MVP_START_END_YEAR;
+}
+
+function isPreOfficialDpoyAward(award) {
+  const endYear = seasonEndYear(award?.season);
+  return endYear === null || endYear < OFFICIAL_DPOY_START_END_YEAR;
+}
+
+function isOfficialDpoyEraAward(award) {
+  const endYear = seasonEndYear(award?.season);
+  return endYear === null || endYear >= OFFICIAL_DPOY_START_END_YEAR;
 }
 
 function addAwardCount(accolades, rawDescription) {
@@ -155,9 +194,21 @@ function applyAwardToAccolades(accolades, award) {
   }
 
   if (isEstimatedFinalsMvpDescription(description)) {
-    accolades.estimated_finals_mvp_count += 1;
+    if (isPreOfficialFinalsMvpAward(award)) {
+      accolades.estimated_finals_mvp_count += 1;
+    }
+  } else if (isEstimatedDpoyDescription(description)) {
+    if (isPreOfficialDpoyAward(award)) {
+      accolades.estimated_dpoy_count += 1;
+    }
+  } else if (isEstimatedMvpDescription(description)) {
+    if (isPreOfficialMvpAward(award)) {
+      accolades.estimated_mvp_count += 1;
+    }
   } else if (isNbaFinalsMvpDescription(description)) {
-    accolades.finals_mvp_count += 1;
+    if (isOfficialFinalsMvpEraAward(award)) {
+      accolades.finals_mvp_count += 1;
+    }
   } else if (description.includes("all-star") && description.includes("most valuable player")) {
     accolades.all_star_mvp_count += 1;
   } else if (isOfficialMvpDescription(description)) {
@@ -165,8 +216,10 @@ function applyAwardToAccolades(accolades, award) {
     accolades.top_3_mvp += 1;
     accolades.top_10_mvp += 1;
   } else if (description.includes("defensive player of the year") && !description.includes("voting")) {
-    accolades.dpoy_count += 1;
-    accolades.top_3_dpoy += 1;
+    if (isOfficialDpoyEraAward(award)) {
+      accolades.dpoy_count += 1;
+      accolades.top_3_dpoy += 1;
+    }
   } else if (description.includes("most improved player")) {
     accolades.most_improved += 1;
   } else if (description.includes("sixth man of the year")) {
@@ -284,6 +337,14 @@ function addSeasonContext(records, season) {
   record.accolades.games_won += nonNegativeInteger(season?.games_won);
 }
 
+function isEstimatedAwardDescription(description) {
+  return (
+    isEstimatedFinalsMvpDescription(description) ||
+    isEstimatedDpoyDescription(description) ||
+    isEstimatedMvpDescription(description)
+  );
+}
+
 function addAwardContext(records, award) {
   const era = seasonEra(award?.season);
   const teams = teamCodesFromAward(award);
@@ -292,7 +353,12 @@ function addAwardContext(records, award) {
     return;
   }
 
+  const estimatedAward = isEstimatedAwardDescription(award?.description);
+
   for (const team of teams) {
+    if (estimatedAward && !records.has(scopedKey(team, era))) {
+      continue;
+    }
     const record = getOrCreateScopedRecord(records, team, era);
     record.award_rows.push(award);
     applyAwardToAccolades(record.accolades, award);
@@ -312,7 +378,7 @@ function finalizeScopedRecord(record) {
   };
 }
 
-function buildClassicPointsByTeamEra(player) {
+function buildClassicPointsByTeamEra(player, options = {}) {
   const records = new Map();
 
   for (const season of player.career_seasons || []) {
@@ -323,16 +389,34 @@ function buildClassicPointsByTeamEra(player) {
     addAwardContext(records, award);
   }
 
+  const validScopedKeys = new Set(records.keys());
+  if (validScopedKeys.size > 0) {
+    const blockSharesByKey = blockShareAccoladesByScopedKeyForPlayer(
+      player,
+      validScopedKeys,
+      options.awardSharesLookup || null,
+    );
+    for (const [blockKey, shareTotals] of blockSharesByKey.entries()) {
+      const record = records.get(blockKey);
+      if (!record) {
+        continue;
+      }
+      for (const shareKey of SHARE_ACCOLADE_KEYS) {
+        record.accolades[shareKey] = shareTotals[shareKey] || 0;
+      }
+    }
+  }
+
   return Array.from(records.values())
     .map(finalizeScopedRecord)
     .filter((record) => record.points > 0 || record.accolades.seasons_played > 0)
     .sort((a, b) => a.team.localeCompare(b.team) || eraSortValue(a.era) - eraSortValue(b.era));
 }
 
-function applyClassicPointsToPlayers(players) {
+function applyClassicPointsToPlayers(players, options = {}) {
   return players.map((player) => ({
     ...player,
-    classic_points_by_team_era: buildClassicPointsByTeamEra(player),
+    classic_points_by_team_era: buildClassicPointsByTeamEra(player, options),
   }));
 }
 

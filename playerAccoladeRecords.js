@@ -17,6 +17,28 @@ const {
   canonicalAbaStatTitleAwardRow,
   isCanonicalAbaGeneratedAwardRow,
 } = require("./abaAccolades");
+const {
+  OFFICIAL_FINALS_MVP_START_END_YEAR,
+  RETRO_FINALS_MVP_FIELD,
+  buildCanonicalRetroFinalsMvpRowsByPlayerKey,
+  isPreOfficialFinalsMvpSeason,
+  isRetroFinalsMvpAwardRow,
+} = require("./retroFinalsMvps");
+const {
+  ESTIMATED_DPOY_COUNT_FIELD,
+  ESTIMATED_MVP_COUNT_FIELD,
+  OFFICIAL_DPOY_START_END_YEAR,
+  buildCanonicalEstimatedAwardRowsByPlayerKey,
+  isEstimatedDpoyAwardRow,
+  isEstimatedMvpAwardRow,
+} = require("./estimatedAwards");
+const {
+  SHARE_ACCOLADE_KEYS,
+  buildAwardSharesLookup,
+  careerShareAccoladesForPlayer,
+  getDefaultAwardSharesLookup,
+} = require("./awardShares");
+const SHARE_ACCOLADE_KEY_SET = new Set(SHARE_ACCOLADE_KEYS);
 
 const STAT_TITLE_CATEGORY_TO_ACCOLADE = {
   PTS: "scoring_titles",
@@ -423,9 +445,11 @@ function playerBrefIds(player) {
 
 function playerAwardLookupKeys(player) {
   const playerName = normalizeName(player.name || `${player.first_name || ""} ${player.last_name || ""}`);
+  const nbaStatsId = Number(player.nba_stats_id || 0);
 
   return [
     ...Array.from(playerBrefIds(player)).map((id) => `bref:${id}`),
+    nbaStatsId ? `nba:${nbaStatsId}` : null,
     playerName ? `name:${playerName}` : null,
   ].filter(Boolean);
 }
@@ -489,6 +513,51 @@ function derivedCanonicalAbaAwardRows(player, abaAwardRowsByPlayerKey = null) {
       if (!row?.season || playerSeasonSet.has(String(row.season))) {
         rows.push(row);
       }
+    }
+  }
+
+  return uniqueAwardRows(rows);
+}
+
+function derivedCanonicalRetroFinalsMvpRows(player, retroFinalsMvpRowsByPlayerKey = null) {
+  if (!retroFinalsMvpRowsByPlayerKey) {
+    return [];
+  }
+
+  const playerSeasonSet = careerSeasonsForPlayer(player);
+  const rows = [];
+
+  for (const key of playerAwardLookupKeys(player)) {
+    for (const row of retroFinalsMvpRowsByPlayerKey.get(key) || []) {
+      if (!row?.season || !isPreOfficialFinalsMvpSeason(row.season)) {
+        continue;
+      }
+
+      if (!playerSeasonSet.size || playerSeasonSet.has(String(row.season))) {
+        rows.push(row);
+      }
+    }
+  }
+
+  return uniqueAwardRows(rows);
+}
+
+function derivedCanonicalEstimatedAwardRows(player, estimatedAwardRowsByPlayerKey = null) {
+  if (!estimatedAwardRowsByPlayerKey) {
+    return [];
+  }
+
+  const playerSeasonSet = careerSeasonsForPlayer(player);
+  const rows = [];
+
+  for (const key of playerAwardLookupKeys(player)) {
+    for (const candidateRow of estimatedAwardRowsByPlayerKey.get(key) || []) {
+      const matchedByBref = Boolean(candidateRow?._matched_by_bref && key.startsWith("bref:"));
+      if (!matchedByBref && playerSeasonSet.size && candidateRow?.season && !playerSeasonSet.has(String(candidateRow.season))) {
+        continue;
+      }
+
+      rows.push(normalizeAwardRow(candidateRow));
     }
   }
 
@@ -672,6 +741,14 @@ function shouldKeepExistingAwardRow(player, row, threePointContestCache = null) 
     return false;
   }
 
+  if (isRetroFinalsMvpAwardRow(row)) {
+    return false;
+  }
+
+  if (isEstimatedDpoyAwardRow(row) || isEstimatedMvpAwardRow(row)) {
+    return false;
+  }
+
   if (!isThreePointContestAwardRow(row) || !contestWinners.length) {
     return true;
   }
@@ -743,11 +820,37 @@ function recalculateAccolades(player, awardRows, options = {}) {
     accolades["6moy"] = Math.max(accolades["6moy"], 1);
   }
 
+  const latestCareerEndYear = Math.max(
+    0,
+    ...(player.career_seasons || []).map((row) => seasonEndYear(row?.season)).filter(Boolean),
+  );
+
   for (const key of Object.keys(accolades)) {
     if (key === "award_counts" || key === "roy_won") {
       continue;
     }
-    if (key === "finals_mvp_count" && awardRows.length) {
+    if (
+      key === "finals_mvp_count" &&
+      (awardRows.length || (latestCareerEndYear > 0 && latestCareerEndYear < OFFICIAL_FINALS_MVP_START_END_YEAR))
+    ) {
+      continue;
+    }
+    if (
+      key === "dpoy_count" &&
+      (awardRows.length || (latestCareerEndYear > 0 && latestCareerEndYear < OFFICIAL_DPOY_START_END_YEAR))
+    ) {
+      continue;
+    }
+    if (key === RETRO_FINALS_MVP_FIELD && options.rebuildCanonicalRetroFinalsMvps) {
+      continue;
+    }
+    if (
+      (key === ESTIMATED_DPOY_COUNT_FIELD || key === ESTIMATED_MVP_COUNT_FIELD) &&
+      options.rebuildCanonicalEstimatedAwards
+    ) {
+      continue;
+    }
+    if (SHARE_ACCOLADE_KEY_SET.has(key)) {
       continue;
     }
     if (options.rebuildBrefStatTitles && BREF_DERIVED_STAT_TITLE_KEYS.has(key)) {
@@ -767,6 +870,11 @@ function recalculateAccolades(player, awardRows, options = {}) {
   }
 
   accolades.roy_won = Boolean(accolades.roy_won || existing.roy_won);
+
+  const shareTotals = careerShareAccoladesForPlayer(player, options.awardSharesLookup || null);
+  for (const shareKey of SHARE_ACCOLADE_KEYS) {
+    accolades[shareKey] = shareTotals[shareKey] || 0;
+  }
 
   return accolades;
 }
@@ -821,9 +929,23 @@ function normalizePlayerAccoladeRecord(player, options = {}) {
   ).filter(
     (row) => !hasAwardDescriptionForSeason(baseAwardRows, row),
   );
+  const canonicalRetroFinalsMvpRows = derivedCanonicalRetroFinalsMvpRows(
+    player,
+    options.retroFinalsMvpRowsByPlayerKey || buildCanonicalRetroFinalsMvpRowsByPlayerKey(),
+  ).filter(
+    (row) => !hasAwardDescriptionForSeason(baseAwardRows, row),
+  );
+  const canonicalEstimatedAwardRows = derivedCanonicalEstimatedAwardRows(
+    player,
+    options.estimatedAwardRowsByPlayerKey || buildCanonicalEstimatedAwardRowsByPlayerKey(),
+  ).filter(
+    (row) => !hasAwardDescriptionForSeason(baseAwardRows, row),
+  );
   const awardsRaw = uniqueAwardRows([
     ...baseAwardRows,
     ...canonicalAbaAwardRows,
+    ...canonicalRetroFinalsMvpRows,
+    ...canonicalEstimatedAwardRows,
     ...statTitleRows,
     ...brefStatTitleRows,
     ...abaStatTitleRows,
@@ -833,8 +955,11 @@ function normalizePlayerAccoladeRecord(player, options = {}) {
   const normalized = {
     ...player,
     accolades: recalculateAccolades(player, awardsRaw, {
+      awardSharesLookup: options.awardSharesLookup || getDefaultAwardSharesLookup(),
       rebuildBrefStatTitles: Boolean(options.brefPerGameCache),
       rebuildCanonicalAbaAccolades: true,
+      rebuildCanonicalEstimatedAwards: true,
+      rebuildCanonicalRetroFinalsMvps: true,
       rebuildThreePointContestWins: contestWinnersFromCache(options.threePointContestCache).length > 0,
       rebuildThreePointTitles: statTitleCacheHasCategory(options.statTitleCache, "FG3M"),
     }),
@@ -860,6 +985,15 @@ function normalizePlayerAccoladeRecords(players, options = {}) {
     options.brefStatTitleRowsByPlayerKey || buildBrefStatTitleWinnerLookup(options.brefPerGameCache);
   const abaAwardRowsByPlayerKey =
     options.abaAwardRowsByPlayerKey || buildCanonicalAbaAwardRowsByPlayerKey();
+  const retroFinalsMvpRowsByPlayerKey =
+    options.retroFinalsMvpRowsByPlayerKey || buildCanonicalRetroFinalsMvpRowsByPlayerKey();
+  const estimatedAwardRowsByPlayerKey =
+    options.estimatedAwardRowsByPlayerKey || buildCanonicalEstimatedAwardRowsByPlayerKey();
+  const awardSharesLookup =
+    options.awardSharesLookup ||
+    (options.awardSharesCache !== undefined
+      ? buildAwardSharesLookup(options.awardSharesCache)
+      : getDefaultAwardSharesLookup());
   const abaStatTitleRowsByPlayerKey =
     options.abaStatTitleRowsByPlayerKey || buildAbaBrefStatTitleWinnerLookup(options.brefPerGameCache);
 
@@ -868,7 +1002,10 @@ function normalizePlayerAccoladeRecords(players, options = {}) {
       ...options,
       abaAwardRowsByPlayerKey,
       abaStatTitleRowsByPlayerKey,
+      awardSharesLookup,
       brefStatTitleRowsByPlayerKey,
+      estimatedAwardRowsByPlayerKey,
+      retroFinalsMvpRowsByPlayerKey,
       statTitleRowsByPlayerId,
     }),
   );
@@ -880,6 +1017,8 @@ module.exports = {
   buildStatTitleWinnerLookup,
   derivedAbaBrefStatTitleRows,
   derivedCanonicalAbaAwardRows,
+  derivedCanonicalEstimatedAwardRows,
+  derivedCanonicalRetroFinalsMvpRows,
   derivedBrefStatTitleRows,
   derivedStatTitleRows,
   derivedThreePointContestRows,

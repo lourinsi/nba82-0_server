@@ -29,6 +29,7 @@ const BREF_ADVANCED_CACHE_PATH = path.join(__dirname, "data", "bref_advanced_sta
 const BREF_TEAM_ADVANCED_CACHE_PATH = path.join(__dirname, "data", "bref_team_advanced_cache.json");
 const STAT_TITLE_CACHE_PATH = path.join(__dirname, "data", "stat_title_winners.json");
 const THREE_POINT_CONTEST_CACHE_PATH = path.join(__dirname, "data", "three_point_contest_winners.json");
+const LEAGUE_AVERAGES_PATH = path.join(__dirname, "data", "historical_league_averages.json");
 
 const BREF_PER_GAME_URL_TEMPLATE = "https://www.basketball-reference.com/leagues/{league}_{year}_per_game.html";
 const BREF_PER_100_URL_TEMPLATE = "https://www.basketball-reference.com/leagues/{league}_{year}_per_poss.html";
@@ -1403,6 +1404,7 @@ async function main(argv = process.argv) {
     rawTeamAdvancedCache,
     statTitleCache,
     threePointContestCache,
+    leagueAverages,
   ] = await Promise.all([
     readJsonIfExists(outputPath),
     readJsonIfExists(fallbackPlayersPath),
@@ -1413,6 +1415,7 @@ async function main(argv = process.argv) {
     readJsonIfExists(teamAdvancedCachePath),
     readJsonIfExists(statTitleCachePath),
     readJsonIfExists(threePointContestCachePath),
+    readJsonIfExists(LEAGUE_AVERAGES_PATH),
   ]);
   console.timeEnd("seed:bref read inputs");
 
@@ -1584,6 +1587,7 @@ async function main(argv = process.argv) {
   const outputPlayers = applyLegacyScoringPipeline(rebuiltPlayers, {
     brefPositions: rawBrefPositions,
     brefPerGameCache: perGameResult.cache,
+    leagueAverages,
     statTitleCache,
     threePointContestCache,
   });
